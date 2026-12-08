@@ -15,8 +15,8 @@ Classification: **GCSE Core** (both tiers) · **Higher Tier only** · **Supporti
 | 4.1.3.1 | Diffusion | Both | No | c2-hair, c4-spongy | 0 | 3 | surfaceArea |
 | 4.1.3.2 | Osmosis | Both | No | c2-osmosis | 0 | 2 | processes, transportCompare |
 | 4.1.3.3 | Active transport | Both | No | c2-active | 0 | 3 | processes, transportCompare |
-| 4.2.3.1 | Plant tissues | Both | No | c1-cutaway, c3-stem, c4-overview, c4-palisade, c4-spongy, c4-vein, c5-stoma, c8-meristem | 4 | 3 | leafMatch, stomata |
-| 4.2.3.2 | Plant organ system | Both | No | c1-arrival, c1-organs, c1-cutaway, c2-soil, c2-hair, c2-osmosis, c2-active, c2-toxylem, c3-stem, c3-xylem, c3-phloem, c3-compare, c4-vein, c5-stoma, c5-pathway, c5-factors, c7-sourcesink, c7-changing | 0 | 17 | processes, xylemPhloem, transpirationSteps, surfaceArea, simulator, transpirationLab, sourceSink, potometer, stomata |
+| 4.2.3.1 | Plant tissues | Both | No | c1-cutaway, c3-stem, c4-overview, c4-palisade, c4-spongy, c4-vein, c5-stoma, c8-meristem | 4 | 3 | leafMatch, stomaCompare, stomata |
+| 4.2.3.2 | Plant organ system | Both | No | c1-arrival, c1-organs, c1-cutaway, c2-soil, c2-hair, c2-osmosis, c2-active, c2-toxylem, c3-stem, c3-xylem, c3-phloem, c3-compare, c4-vein, c5-stoma, c5-pathway, c5-factors, c7-sourcesink, c7-changing | 0 | 17 | processes, xylemPhloem, transpirationSteps, surfaceArea, simulator, transpirationLab, sourceSink, stomaCompare, potometer, stomata |
 | 4.3.1.2 | Viral diseases (TMV) | Both | No | c9-health | 0 | 1 | diagnostics |
 | 4.3.1.4 | Fungal diseases (rose black spot) | Both | No | c9-health | 0 | 0 | diagnostics |
 | 4.3.3.1 | Detection and identification of plant diseases | Both + HT-only points | Yes | c2-active, c9-health | 1 | 2 | diagnostics, simulator |
@@ -77,7 +77,7 @@ Classification: **GCSE Core** (both tiers) · **Higher Tier only** · **Supporti
 | 36 | c9-health — Plant health diagnostic station | cp9 | GCSE Core | Yes | core | organism | 4.3.3.1, 4.3.1.2, 4.3.1.4 | research/diagnostics |
 | 37 | c9-debrief — Expedition debrief | cp9 | GCSE Core | No | express | organism | — | plantWorld/intro |
 
-## 3. Hotspot classification (101 hotspots)
+## 3. Hotspot classification (102 hotspots)
 
 | Hotspot | Stop | Title | Classification | Biology only | Quick check (AO) | Links |
 |---|---|---|---|---|---|---|
@@ -129,6 +129,7 @@ Classification: **GCSE Core** (both tiers) · **Higher Tier only** · **Supporti
 | h-guard | c5-stoma | Guard cells | GCSE Core | No | AO1 | — |
 | h-pore | c5-stoma | The pore | GCSE Core | No | — | — |
 | h-thick | c5-stoma | Thicker inner wall | Beyond GCSE | No | — | — |
+| h-cuticular | c5-stoma | Water loss through the cuticle | GCSE Core | No | — | — |
 | h-moist | c5-pathway | Evaporation | GCSE Core | No | AO1 | — |
 | h-vapour | c5-pathway | Diffusion of water vapour | GCSE Core | No | — | — |
 | h-stream | c5-pathway | The transpiration stream | GCSE Core | No | — | goto:c3-xylem |
@@ -187,7 +188,7 @@ Classification: **GCSE Core** (both tiers) · **Higher Tier only** · **Supporti
 
 | Classification | Stops | Hotspots |
 |---|---|---|
-| GCSE Core | 32 | 77 |
+| GCSE Core | 32 | 78 |
 | Higher Tier only | 2 | 5 |
 | Supporting scientific context | 2 | 11 |
 | Beyond GCSE | 1 | 8 |

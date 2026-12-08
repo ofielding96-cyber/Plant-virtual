@@ -9,8 +9,8 @@
  * elongation bends the organ. Times are in simulated hours.
  */
 export const TROPISM = {
-  shoot: { rate: 0.55, zone: 6, bend: 0.06, segLen: 0.5 },   // mm/h, elongation zone (mm), bend gain
-  root:  { rate: 0.75, zone: 2.5, bend: 0.09, segLen: 0.5 }
+  shoot: { rate: 0.55, zone: 6, bend: 0.022, segLen: 0.5 },   // mm/h, elongation zone (mm), bend gain
+  root:  { rate: 0.75, zone: 2.5, bend: 0.04, segLen: 0.5 }
 };
 
 export function createOrgan(kind, angleDeg, length = 3) {
@@ -41,7 +41,8 @@ export function growOrgan(o, env, hours, rateFactor = 1) {
     for (let i = o.segs.length - 1; i >= 0; i--) {
       const seg = o.segs[i];
       dist += seg.len;
-      if (dist > p.zone) { seg.auxinUpper = seg.auxinLower = 0.5; continue; }
+      // mature tissue behind the elongation zone keeps its shape: it no longer elongates or bends
+      if (dist > p.zone) { seg.auxinUpper = seg.auxinLower = 0.5; seg.gL = seg.gR = 0; seg.zone = false; continue; }
       const dir = { x: Math.cos(seg.angle), y: Math.sin(seg.angle) };
       // stimulus asymmetry: positive → more auxin on the organ's "left" side (rotating dir by +90°)
       let asym = 0;
@@ -51,7 +52,7 @@ export function growOrgan(o, env, hours, rateFactor = 1) {
         const toLight = { x: Math.cos(la), y: Math.sin(la) };
         // auxin moves away from the light: towards the side opposite the light
         const cross = dir.x * toLight.y - dir.y * toLight.x;     // >0: light is on the organ's left
-        asym += -0.35 * cross;
+        asym += -0.5 * cross;
       }
       asym = Math.max(-0.45, Math.min(0.45, asym));
       // left side = upper side for an organ pointing right; store as left/right
@@ -60,6 +61,7 @@ export function growOrgan(o, env, hours, rateFactor = 1) {
       // elongation of each flank
       const resp = c => o.kind === 'shoot' ? 0.4 + 1.2 * c : 1.6 - 1.4 * c;   // shoot promoted, root inhibited
       const gL = resp(seg.auxinUpper), gR = resp(seg.auxinLower);
+      seg.gL = gL; seg.gR = gR; seg.zone = true;            // relative elongation rate of each flank (for display)
       const zoneShare = seg.len / p.zone;
       const growth = p.rate * etiolation * rateFactor * dt * zoneShare * (gL + gR) / 2;
       seg.len += growth;
@@ -78,6 +80,19 @@ export function growOrgan(o, env, hours, rateFactor = 1) {
   }
   return o;
 }
+
+/**
+ * Turn the whole organ (e.g. when the pupil rotates the seedling) about its base. Tissue that has
+ * already grown keeps its shape; only new growth in the elongation zone responds to the new stimulus.
+ */
+export function rotateOrgan(o, deg) {
+  const d = deg * Math.PI / 180;
+  for (const s of o.segs) s.angle += d;
+  return o;
+}
+
+/** Unit vector pointing to the organ's LEFT flank (direction rotated +90°): the "auxinUpper" side. */
+export const leftNormal = angle => ({ x: -Math.sin(angle), y: Math.cos(angle) });
 
 /** Points of the organ (mm) from its base at (x0, y0). */
 export function organPoints(o, x0 = 0, y0 = 0) {

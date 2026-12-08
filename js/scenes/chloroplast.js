@@ -10,14 +10,14 @@ import { THREE, PAL, materials, lightRig, backdrop, rng, ParticleStream, anchors
 const A = 6.5, B = 2.6, C = 3.6; // chloroplast semi-axes (x length, y thickness, z width)
 
 /** A single thylakoid: flattened sac with rounded rim (closed lathe profile → hollow lumen). */
-function thylakoidGeometry(radius = 1, thickness = 0.16, cut = false) {
+function thylakoidGeometry(radius = 1, thickness = 0.16, cut = false, seg = 28) {
   const pts = []; const r0 = radius - thickness / 2;
   for (let i = 0; i <= 10; i++) { const a = -Math.PI / 2 + i / 10 * Math.PI; pts.push(new THREE.Vector2(r0 + Math.cos(a) * thickness / 2, Math.sin(a) * thickness / 2)); }
   // inner faces back towards axis (top then bottom) to close the sac
   const top = [], bot = [];
   for (let i = 0; i <= 4; i++) { top.push(new THREE.Vector2(r0 * (1 - i / 4), thickness / 2)); bot.push(new THREE.Vector2(r0 * (i / 4), -thickness / 2)); }
   const profile = [...bot.slice(0, -1), ...pts, ...top.slice(1)];
-  const g = new THREE.LatheGeometry(profile, 28, 0, cut ? Math.PI : Math.PI * 2);
+  const g = new THREE.LatheGeometry(profile, seg, 0, cut ? Math.PI : Math.PI * 2);
   g.computeVertexNormals();
   return g;
 }
@@ -53,8 +53,8 @@ export function buildChloroplast({ quality }) {
   stroma.rotation.y = Math.PI; env.add(stroma);
 
   // grana: stacks of thylakoids, positioned inside the envelope
-  const thyGeo = thylakoidGeometry(1, 0.2, false);
-  const thyCutGeo = thylakoidGeometry(1, 0.2, true);
+  const thyGeo = thylakoidGeometry(1, 0.2, false, low ? 14 : 28);
+  const thyCutGeo = thylakoidGeometry(1, 0.2, true, low ? 10 : 28);
   const thyMat = mat(PAL.granum, { roughness: 0.45, side: THREE.DoubleSide });
   const lumenMat = mat(0xa8e27f, { roughness: 0.6, side: THREE.BackSide });
   const grana = [];

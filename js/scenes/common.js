@@ -30,7 +30,7 @@ export const PARTICLE_KEY = [
   { id: 'nitrate', label: 'Nitrate ions (symbolic)', color: PAL.nitrate },
   { id: 'magnesium', label: 'Magnesium ions (symbolic)', color: PAL.magnesium },
   { id: 'sucrose', label: 'Sucrose (symbolic)', color: PAL.sucrose },
-  { id: 'auxin', label: 'Auxin (symbolic)', color: PAL.auxin }
+  { id: 'auxin', label: 'Auxin (relative concentration shown as purple shading inside the tissue)', color: PAL.auxin }
 ];
 
 /** Per-environment material factory (materials disposed with the environment). */
@@ -194,10 +194,18 @@ export class ParticleStream {
     this.items = Array.from({ length: count }, () => ({ path: Math.floor(R() * paths.length), t: R(), jitter: 0.6 + R() * 0.8 }));
     this.dummy = new THREE.Object3D();
     this.visible = true;
+    // amount (0–1): fraction of particles shown. It is eased (never switched) so a
+    // stream fades in or thins out smoothly instead of flashing on and off.
+    this.amount = 1; this.level = 1; this.fadeRate = 2.5;
     this.update(0);
   }
-  update(dt) {
+  /** Set the shown fraction immediately (no easing), e.g. when a scene is first built. */
+  setAmount(v) { this.amount = this.level = v; }
+  update(dt, fadeDt = dt) {
     const d = this.dummy;
+    this.level += (this.amount - this.level) * Math.min(1, Math.abs(fadeDt) * this.fadeRate);
+    if (Math.abs(this.amount - this.level) < 0.002) this.level = this.amount;
+    const shown = this.level * this.count;
     for (let i = 0; i < this.count; i++) {
       const it = this.items[i];
       it.t += dt * this.speed * it.jitter;
@@ -206,7 +214,7 @@ export class ParticleStream {
       const p = this.paths[it.path].getPointAt(Math.min(0.9999, Math.max(0, it.t)));
       d.position.copy(p);
       const s = Math.min(1, it.t * 8, (1 - it.t) * 8);
-      d.scale.setScalar(Math.max(0.001, s));
+      d.scale.setScalar(Math.max(0.001, s * Math.max(0, Math.min(1, shown - i))));
       d.updateMatrix();
       this.mesh.setMatrixAt(i, d.matrix);
     }

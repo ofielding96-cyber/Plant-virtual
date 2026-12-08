@@ -61,24 +61,48 @@ export class Engine {
 
   onFrame(fn) { this.listeners.add(fn); return () => this.listeners.delete(fn); }
 
-  /** Build an environment from a builder module; disposes the previous one. */
-  async setEnvironment(id, builder, ctx) {
+  /**
+   * Build an environment from a builder module and show it only when it is ready.
+   * The new scene graph is built and its shaders compiled OFF-SCREEN (in a staging
+   * scene) while the previous environment keeps rendering; the swap then happens
+   * in a single step, so no half-initialised or blank frames are ever drawn.
+   * `entry` is an optional camera pose to use for the first frame of the new scene.
+   */
+  async setEnvironment(id, builder, ctx, { entry = null } = {}) {
     if (this.envId === id && this.env) return this.env;
-    if (this.env) this.disposeEnv();
+    const token = (this._buildToken = (this._buildToken || 0) + 1);
     const env = builder({ THREE, quality: this.quality, ...ctx });
+    // compile every material (hidden objects included) before the swap
+    const staging = new THREE.Scene(); staging.add(env.group);
+    const hidden = []; env.group.traverse(o => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+    try { await this.renderer.compileAsync(staging, this.camera); } catch { /* fall back to compiling on first draw */ }
+    hidden.forEach(o => { o.visible = false; });
+    staging.remove(env.group);
+    if (token !== this._buildToken) { this._disposeGroup(env); return this.env; } // superseded by a newer request
+    if (this.env) this.disposeEnv();
     this.env = env; this.envId = id;
     this.scene.add(env.group);
     this.scene.background = env.background ? new THREE.Color(env.background) : null;
     this.scene.fog = env.fog || null;
     this.controls.minDistance = env.minDistance ?? 0.2;
     this.controls.maxDistance = env.maxDistance ?? 80;
+    // depth range fitted to the environment: a tight near/far ratio keeps depth-buffer
+    // precision high enough that close, nearly parallel surfaces do not z-fight
+    this.camera.near = env.near ?? Math.min(0.5, Math.max(0.005, (env.minDistance ?? 0.2) * 0.2));
+    this.camera.far = env.far ?? (130 + (env.maxDistance ?? 80) * 1.5);
+    this.camera.updateProjectionMatrix();
+    if (typeof entry === 'function') entry = entry(env);
+    if (entry) this.flyTo(entry, 0);
+    this._resetControlMomentum();
     return env;
   }
 
-  disposeEnv() {
-    const env = this.env;
-    if (!env) return;
-    this.scene.remove(env.group);
+  _resetControlMomentum() {
+    const c = this.controls;
+    c._sphericalDelta?.set(0, 0, 0); c._panOffset?.set(0, 0, 0); if ('_scale' in c) c._scale = 1;
+  }
+
+  _disposeGroup(env) {
     env.dispose?.();
     env.group.traverse(o => {
       if (o.geometry && !o.geometry.userData.shared) o.geometry.dispose();
@@ -89,6 +113,13 @@ export class Engine {
         m.dispose();
       }
     });
+  }
+
+  disposeEnv() {
+    const env = this.env;
+    if (!env) return;
+    this.scene.remove(env.group);
+    this._disposeGroup(env);
     this.env = null; this.envId = null;
   }
 
@@ -99,8 +130,9 @@ export class Engine {
     if (this.reducedMotion || duration <= 0) {
       this.camera.position.copy(toPos); this.controls.target.copy(toTarget);
       this.camera.fov = fov; this.camera.updateProjectionMatrix();
-      this.controls.update(); this.tween = null; return Promise.resolve();
+      this._resetControlMomentum(); this.controls.update(); this.tween = null; return Promise.resolve();
     }
+    this._resetControlMomentum();
     return new Promise(resolve => {
       this.tween = {
         t: 0, duration,
@@ -121,9 +153,13 @@ export class Engine {
       this.camera.position.lerpVectors(tw.fromPos, tw.toPos, k);
       this.controls.target.lerpVectors(tw.fromTarget, tw.toTarget, k);
       this.camera.fov = tw.fromFov + (tw.toFov - tw.fromFov) * k; this.camera.updateProjectionMatrix();
-      if (tw.t >= 1) { this.tween = null; tw.resolve(); }
+      this.camera.lookAt(this.controls.target);
+      if (tw.t >= 1) { this.tween = null; this._resetControlMomentum(); this.controls.update(); tw.resolve(); }
+    } else {
+      // OrbitControls is not updated during a tween: its distance limits and damping
+      // would otherwise fight the tween and make the camera jitter
+      this.controls.update();
     }
-    this.controls.update();
     if (this.env?.update) this.env.update(dt, this.elapsed, this.camera);
     for (const fn of this.listeners) fn(dt, rawDt);
     this.renderer.render(this.scene, this.camera);

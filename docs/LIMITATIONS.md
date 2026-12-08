@@ -24,5 +24,5 @@
 - **Extended responses are self-assessed.** By design there is no automatic marking of free text; learners tick indicative points and choose a level.
 - **English only.** Interface strings are centralised (`js/data/strings.js`), but educational content is in data files and is not yet translated.
 - **Progress stays on one device.** It lives in `localStorage` and does not sync between devices. A JSON export/import is provided.
-- **Hotspot count is high.** There are 101 hotspots, against the brief's “about 50–60”. Many are short labels; none were removed, because each maps to a specification point or misconception.
+- **Hotspot count is high.** There are 102 hotspots, against the brief's “about 50–60”. Many are short labels; none were removed, because each maps to a specification point or misconception.
 - **Plant defences (4.3.3.2)** are mentioned only in context; they are covered in Immune Expedition.

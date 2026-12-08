@@ -147,6 +147,88 @@ for (const m of ['organisation', 'roots', 'transport', 'leaf', 'transpiration', 
   const q = await page('?quality=low&stop=c4-overview'); await q.waitForTimeout(1500); const s = await q.evaluate(() => window.__engine.stats()); report.misc.push({ lowQuality: s }); if (q.errs.length) fail('low', q.errs.join('|')); await q.close();
   const m = await page('?stop=c6-cell', { width: 390, height: 844 }); await m.waitForTimeout(1000); const mo = await m.evaluate(() => ({ overflowX: document.documentElement.scrollWidth > innerWidth + 2 })); report.misc.push({ mobile: mo }); if (mo.overflowX) fail('mobile', 'horizontal overflow'); if (m.errs.length) fail('mobile', m.errs.join('|')); await m.close();
 }
+// 7 — V1.1 regression checks: scene switching, xylem water, stomata, tropisms, quality and reduced motion
+report.v11 = [];
+const v11 = (name, ok, detail) => { report.v11.push({ name, ok: !!ok, detail }); if (!ok) fail('v1.1 ' + name, JSON.stringify(detail)); };
+const envState = p => p.evaluate(() => window.__app.env?.getState?.() ?? null);
+{
+  // navigation in and out of scenes: the new scene must be complete when shown (no stale anchors or markers)
+  const p = await page('?skipIntro&mode=free&pathway=advanced&stop=c4-vein');
+  const hops = [];
+  for (const id of ['c3-xylem', 'c5-stoma', 'c8-photo', 'c4-vein', 'c5-stoma']) {
+    await p.evaluate(id => window.__app.goto(id, { fly: false }), id); await p.waitForTimeout(600);
+    hops.push(await p.evaluate(() => ({ env: window.__app.envId, markers: document.querySelectorAll('#markers .marker').length, anchors: Object.keys(window.__app.env?.anchors || {}).length, title: document.getElementById('stop-title').textContent })));
+  }
+  v11('navigation between scenes', hops.every(h => h.env && h.anchors > 0) && !p.errs.length, { hops, errs: p.errs });
+  // leaf vascular section renders and the camera depth range is set per scene
+  await p.evaluate(() => window.__app.goto('c4-vein', { fly: false })); await p.waitForTimeout(800);
+  const cam = await p.evaluate(() => ({ near: window.__engine.camera.near, far: window.__engine.camera.far }));
+  v11('leaf section depth range', cam.far / cam.near < 6000, cam);
+  // xylem: continuous water, tracers and ions present, all particles inside the lumen, moving towards the leaves
+  await p.evaluate(() => window.__app.goto('c3-xylem', { fly: false })); await p.waitForTimeout(800);
+  const x1 = await envState(p); await p.waitForTimeout(1200); const x2 = await envState(p);
+  v11('xylem water and particles', x1.tracers > 0 && x1.ions > 0 && x2.maxParticleRadius <= x2.lumenRadius && x2.offset > x1.offset, { x1, x2 });
+  // stomata: open, partial and closed; shape change is in the guard cells (length unchanged); fluxes fall to zero when closed
+  await p.evaluate(() => window.__app.goto('c5-stoma', { fly: false })); await p.waitForTimeout(800);
+  const st = {};
+  for (const [k, a] of [['open', 1], ['partial', 0.4], ['closed', 0]]) { await p.evaluate(a => window.__app.setEnvOption('aperture', a), a); await p.waitForTimeout(4500); st[k] = await envState(p); }
+  v11('stoma open', st.open.poreWidthUm > 2.5 && st.open.stomatalWater > 0 && st.open.co2Entry > 0, st.open);
+  v11('stoma partial', st.partial.poreWidthUm > 0.5 && st.partial.poreWidthUm < st.open.poreWidthUm && st.partial.stomatalWater < st.open.stomatalWater && st.partial.co2Entry < st.open.co2Entry, st.partial);
+  v11('stoma closed (inner walls meet, no stomatal flow, cuticular loss continues)', st.closed.poreWidthUm === 0 && Math.abs(st.closed.innerEdgeMid) < 0.01 && st.closed.stomatalWater === 0 && st.closed.co2Entry === 0 && st.closed.cuticularWater > 0 && st.closed.vapourShown < 0.05 && st.closed.co2Shown < 0.05, st.closed);
+  v11('guard cells change shape, not size', Math.abs(st.open.guardCellLengthUm - st.closed.guardCellLengthUm) / st.open.guardCellLengthUm < 0.1, { open: st.open.guardCellLengthUm, closed: st.closed.guardCellLengthUm });
+  // shared simulation: in "follow" mode the stoma follows the shared plant model (darkness closes it)
+  await p.evaluate(() => { document.querySelector('#panel input[type=radio][value=closed]').click(); document.querySelector('#panel input[type=radio][value=follow]').click(); window.__app.sim.set('dayCycle', false); window.__app.sim.set('light', 0); });
+  await p.waitForTimeout(6000);
+  const shared = await p.evaluate(() => ({ target: window.__app.env.getState().target, model: window.__app.sim.state.aperture }));
+  v11('stoma follows shared simulation', Math.abs(shared.target - shared.model) < 0.03, shared);
+  if (p.errs.length) fail('v1.1 scenes', p.errs.join('|'));
+  await p.close();
+}
+{
+  // tropisms: deterministic growth with the "advance" option
+  const grow = async (p, opts, hours) => { await p.evaluate(([o, h]) => { const a = window.__app; a.setEnvOption('playing', false); for (const [k, v] of Object.entries(o)) a.setEnvOption(k, v); a.setEnvOption('reset', Math.random()); for (let i = 0; i < h; i += 2) a.setEnvOption('advance', 2); }, [opts, hours]); return envState(p); };
+  const p = await page('?skipIntro&mode=free&pathway=advanced&stop=c8-photo'); await p.waitForTimeout(800);
+  for (const [side, towards] of [['left', 1], ['right', -1]]) {
+    const s = await grow(p, { light: side }, 10), z = s.shootZone;
+    v11(`phototropism, light from the ${side}`, (s.shootTip - 90) * towards > 5 && z.auxinShadedSide > z.auxinLitSide && z.auxinLitSide > 0.15 && z.growthShadedSide > z.growthLitSide, { shootTip: s.shootTip, z });
+  }
+  // light changes: tissue that has already grown keeps its shape; only new growth responds
+  const before = await grow(p, { light: 'left' }, 12);
+  await p.evaluate(() => { window.__app.setEnvOption('light', 'right'); for (let i = 0; i < 3; i++) window.__app.setEnvOption('advance', 2); });
+  const after = await envState(p), keep = before.shootSegments.length - 14;
+  const unchanged = before.shootSegments.slice(0, Math.max(1, keep)).every((a, i) => Math.abs(a - after.shootSegments[i]) < 0.01);
+  v11('light change: mature tissue keeps its shape, tip turns to the new light', unchanged && after.shootTip < before.shootTip, { before: before.shootTip, after: after.shootTip, mature: keep });
+  // rotating the grown seedling turns it as a whole without straightening it
+  const r0 = await envState(p); await p.evaluate(() => window.__app.setEnvOption('rotate', 90)); const r1 = await envState(p);
+  v11('rotate keeps the grown shape', r0.shootSegments.every((a, i) => Math.abs(r1.shootSegments[i] - a - 90) < 0.01), { before: r0.shootSegments.slice(0, 4), after: r1.shootSegments.slice(0, 4) });
+  // gravitropism
+  await p.evaluate(() => window.__app.goto('c8-gravi', { fly: false })); await p.waitForTimeout(800);
+  const hz = await grow(p, { light: 'none', orientation: 90 }, 8), sz = hz.shootZone, rz = hz.rootZone;
+  v11('horizontal: auxin collects on the lower side of shoot and root', sz.auxinLowerSide > sz.auxinUpperSide && rz.auxinLowerSide > rz.auxinUpperSide, { sz, rz });
+  v11('horizontal shoot: lower side grows more, shoot bends up', sz.growthLowerSide > sz.growthUpperSide && hz.shootTip > 10, { shootTip: hz.shootTip, sz });
+  v11('horizontal root: upper side grows more, root bends down', rz.growthUpperSide > rz.growthLowerSide && hz.rootTip > -170, { rootTip: hz.rootTip, rz });
+  const vt = await grow(p, { light: 'none', orientation: 0 }, 10);
+  v11('vertical seedling: no auxin gradient, no bending', vt.shootZone.auxinLowerSide === vt.shootZone.auxinUpperSide && vt.rootZone.auxinLowerSide === vt.rootZone.auxinUpperSide && Math.abs(vt.shootTip - 90) < 0.01 && Math.abs(vt.rootTip + 90) < 0.01, { shootTip: vt.shootTip, rootTip: vt.rootTip });
+  const toggles = await p.evaluate(() => ['showAuxin', 'showElongation', 'showLightRays', 'showGravity'].map(k => { window.__app.setEnvOption(k, false); window.__app.setEnvOption(k, true); return k; }));
+  v11('tropism toggles', toggles.length === 4 && !p.errs.length, { errs: p.errs });
+  await p.close();
+}
+{
+  // low graphics quality on the corrected scenes, and reduced motion
+  const lows = [];
+  for (const id of ['c4-vein', 'c3-xylem', 'c5-stoma', 'c8-gravi']) { const q = await page(`?skipIntro&mode=free&pathway=advanced&quality=low&stop=${id}`); await q.waitForTimeout(1500); lows.push({ id, tris: (await q.evaluate(() => window.__engine.stats())).triangles, errs: q.errs }); await q.close(); }
+  v11('low graphics quality', lows.every(l => l.tris > 0 && !l.errs.length), lows);
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => localStorage.setItem('botanicalExpedition.settings', JSON.stringify({ reducedMotion: true })));
+  const r = await ctx.newPage(); const rerr = []; r.on('pageerror', e => rerr.push(String(e)));
+  await r.goto(base + '?skipIntro&mode=free&pathway=advanced&stop=c8-photo'); await r.waitForFunction(() => window.__ready, null, { timeout: 90000 }); await r.waitForTimeout(2500);
+  const rm = await r.evaluate(() => ({ cls: document.body.className, ...window.__app.env.getState() }));
+  v11('reduced motion: growth waits for the learner', rm.hours === 0 && rm.playing === false && /reduce/.test(rm.cls) && !rerr.length, { hours: rm.hours, playing: rm.playing, cls: rm.cls, rerr });
+  await r.evaluate(() => window.__app.goto('c5-stoma', { fly: true })); await r.waitForTimeout(1200);
+  const prog = await r.evaluate(() => JSON.parse(localStorage.getItem('botanicalExpedition.progress') || '{}'));
+  v11('progress saved', prog.visited?.['c5-stoma'] && prog.visited?.['c8-photo'], { visited: Object.keys(prog.visited || {}) });
+  await ctx.close();
+}
 await b.close();
 console.log(JSON.stringify(report, null, 1));
 console.log(report.errors.length ? `FAILED: ${report.errors.length} problem(s)` : 'ALL BROWSER CHECKS PASSED');

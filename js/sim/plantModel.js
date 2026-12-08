@@ -179,6 +179,22 @@ export function transpirationRate(env, aperture) {
   return 45 * g * d;
 }
 
+/**
+ * Gas exchange through one leaf surface, split by route (V1.1).
+ * Water vapour leaves by two parallel routes: through the stomatal pores (conductance ∝ aperture)
+ * and a small, roughly constant loss through the waxy cuticle that continues when stomata close.
+ * CO₂ enters only through the stomata (the cuticle is effectively impermeable to it), so CO₂ entry
+ * falls to zero when the pores close. Relative units, consistent with transpirationRate().
+ */
+export function gasExchange(env, aperture, chlorophyll = 1) {
+  const ap = clamp(aperture), gs = 0.03 + 0.97 * ap;
+  const total = transpirationRate(env, ap);
+  const stomatalWater = total * (0.97 * ap) / gs, cuticularWater = total * 0.03 / gs;
+  const gross = photosynthesisTerms({ light: effectiveLight(env), co2: env.co2, temp: env.temp, chlorophyll, aperture: ap }).gross;
+  const co2Entry = gross * (0.97 * ap) / gs;
+  return { aperture: ap, totalWater: total, stomatalWater, cuticularWater, co2Entry };
+}
+
 /** Soil-to-leaf hydraulic conductance, falling steeply as soil dries towards wilting point. */
 export function soilConductance(soilMoisture) {
   return 900 * Math.pow(clamp((soilMoisture - 12) / (55 - 12)), 1.5) + 2;

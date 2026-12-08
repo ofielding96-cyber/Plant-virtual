@@ -1,0 +1,155 @@
+{
+ "base": "http://localhost:8123/index.html",
+ "shimmer": [
+  {
+   "env": "plantWorld",
+   "near": 0.2,
+   "far": 220,
+   "views": {
+    "intro": 0.005,
+    "overview": 0.021,
+    "organs": 0.016,
+    "cutaway": 0.019,
+    "roots": 0.013,
+    "canopy": 0.027,
+    "fruit": 0.02
+   }
+  },
+  {
+   "env": "soilRoot",
+   "near": 0.1,
+   "far": 197.5,
+   "views": {
+    "overview": 0.007,
+    "hairZone": 0.006,
+    "osmosis": 0.006,
+    "active": 0.005,
+    "cutEnd": 0.008,
+    "tip": 0.007
+   }
+  },
+  {
+   "env": "stem",
+   "near": 0.08000000000000002,
+   "far": 190,
+   "views": {
+    "overview": 0.028,
+    "bundle": 0.057,
+    "wedge": 0.029,
+    "compare": 0.024
+   }
+  },
+  {
+   "env": "xylem",
+   "near": 0.010000000000000002,
+   "far": 132.1,
+   "views": {
+    "overview": 0.218,
+    "wall": 0.003,
+    "rim": 0.024
+   }
+  },
+  {
+   "env": "phloem",
+   "near": 0.1,
+   "far": 190,
+   "views": {
+    "overview": 0.002,
+    "plate": 0.002,
+    "companion": 0.003
+   }
+  },
+  {
+   "env": "leaf",
+   "near": 0.06,
+   "far": 220,
+   "views": {
+    "overview": 0.012,
+    "palisade": 0.005,
+    "spongy": 0.013,
+    "airChannel": 0.028,
+    "vein": 0.015,
+    "underside": 0.011
+   }
+  },
+  {
+   "env": "stoma",
+   "near": 0.1,
+   "far": 205,
+   "views": {
+    "overview": 0.011,
+    "pore": 0.005,
+    "section": 0.005
+   }
+  },
+  {
+   "env": "palisadeCell",
+   "near": 0.2,
+   "far": 265,
+   "views": {
+    "overview": 0.005,
+    "organelles": 0.003,
+    "top": 0.007
+   }
+  },
+  {
+   "env": "chloroplast",
+   "near": 0.06,
+   "far": 190,
+   "views": {
+    "overview": 0.002,
+    "granum": 0.009,
+    "stroma": 0.007,
+    "envelope": 0.006
+   }
+  },
+  {
+   "env": "molecules",
+   "near": 0.4,
+   "far": 265,
+   "views": {
+    "gallery": 0,
+    "overview": 0,
+    "reaction": 0
+   }
+  },
+  {
+   "env": "meristem",
+   "near": 0.4,
+   "far": 235,
+   "views": {
+    "overview": 0,
+    "meristem": 0.007
+   }
+  },
+  {
+   "env": "seedling",
+   "near": 0.5,
+   "far": 310,
+   "views": {
+    "overview": 0.016,
+    "shoot": 0.004,
+    "root": 0.001
+   }
+  },
+  {
+   "env": "research",
+   "near": 0.4,
+   "far": 250,
+   "views": {
+    "overview": 0.02,
+    "greenhouse": 0.007,
+    "bench": 0.007,
+    "tissueCulture": 0.009,
+    "diagnostics": 0.006
+   }
+  }
+ ],
+ "flashing": {
+  "frames": 825,
+  "flashes": 0,
+  "byEnv": {},
+  "visibilityFlicker": 0,
+  "flickerByEnv": {}
+ }
+}

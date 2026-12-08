@@ -121,8 +121,14 @@ async function showEnvironment(id, stop) {
     $('#loading').hidden = false;
     try {
       const builder = await loadEnvironment(id);
-      env = await engine.setEnvironment(id, builder, {});
-      envId = id; overrides = new Set();
+      // first frame of the new scene: a slightly pulled-back version of the destination view
+      // (the camera then eases in), or the view itself when motion is reduced
+      const entry = e => { const v = e.views[stop?.view] || e.views.overview; if (!v) return null; if (settings.reducedMotion) return v;
+        const p = v.pos.map((c, i) => v.target[i] + (c - v.target[i]) * 1.3); const d = Math.hypot(...p.map((c, i) => c - v.target[i]));
+        const k = e.maxDistance && d > e.maxDistance ? e.maxDistance / d : 1; return { ...v, pos: p.map((c, i) => v.target[i] + (c - v.target[i]) * k) }; };
+      const built = await engine.setEnvironment(id, builder, {}, { entry });
+      if (engine.envId !== id) return; // a newer navigation replaced this one while it was compiling
+      env = built; envId = id; overrides = new Set(); legend(env);
     } catch (e) {
       console.error(e); $('#loading').textContent = 'This environment could not be loaded. The text and activities still work.'; return;
     }
@@ -155,7 +161,8 @@ function updateHud(id, stop) {
 }
 function applyStopOptions(stop) {
   if (!env?.setOption || !stop.options) return;
-  for (const [k, v] of Object.entries(stop.options)) env.setOption(k, v);
+  // reduced motion: animated growth waits until the learner presses Grow (or steps it)
+  for (const [k, v] of Object.entries(stop.options)) env.setOption(k, k === 'playing' && settings.reducedMotion ? false : v);
 }
 function driveEnv() {
   if (!env?.setOption) return;
@@ -165,7 +172,7 @@ function driveEnv() {
   const map = {
     plantWorld: { xylemRate: c(r.transp / 25), phloemRate: c(0.4 + r.exportRate), net: Math.max(-1, Math.min(2, r.net / 20)) },
     leaf: { aperture: s.aperture, transpiration: c(r.transp / 25), photosynthesis: c(r.gross / 45) },
-    stoma: { aperture: s.aperture, transpiration: c(r.transp / 25), co2: c(r.gross / 45) },
+    stoma: { aperture: s.aperture, simEnv: { ...sim.env } },   // the scene computes its own fluxes from the displayed opening
     soilRoot: { uptakeRate: c(r.uptake / 25) },
     chloroplast: { rate: c(r.gross / 45), light: c(r.light / 60) },
     palisadeCell: { rate: c(r.gross / 45), light: c(r.light / 60) },
@@ -272,9 +279,78 @@ function controlFor(k, stop) {
     case 'meristems': return checkbox({ label: 'Highlight meristems', checked: v ?? false, onChange: set });
     case 'cohesion': return checkbox({ label: 'Cohesion view (enrichment)', checked: false, onChange: set });
     case 'aperture': return slider({ label: 'Guard cells: stoma opening', min: 0, max: 1, step: 0.05, value: v ?? 0.8, format: x => Math.round(x * 100) + '%', onInput: set });
+    case 'stomaControl': return stomaControl();
+    case 'seedling': return seedlingControl(stop);
+    case 'simLight': return slider({ label: 'Light intensity (shared plant simulation)', min: 0, max: 100, step: 5, value: sim.env.light, format: x => x === 0 ? 'dark' : String(x), onInput: v => { sim.set('dayCycle', false); sim.set('light', v); app.saveProgressSoon?.(); } });
+    case 'simSoil': return slider({ label: 'Soil water (shared plant simulation)', min: 0, max: 100, step: 5, value: sim.env.soilMoisture, format: x => x + '%', onInput: v => sim.set('soilMoisture', v) });
     case 'day': return slider({ label: 'Daylight', min: 0, max: 1, step: 0.05, value: v ?? 1, format: x => x < 0.05 ? 'night' : Math.round(x * 100) + '%', onInput: set });
     default: return null;
   }
+}
+/** Stoma state selector with a live readout of what the guard cells and gases are doing. */
+function seedlingControl(stop) {
+  const o = { ...stop.options };
+  const setS = (k, v) => { env?.setOption?.(k, v); o[k] = v; };
+  const lightSel = select({ label: 'Light', value: o.light ?? 'left', options: [['left', 'From the left'], ['right', 'From the right'], ['above', 'From above'], ['uniform', 'All round (even light)'], ['none', 'Dark (no light)'], ['clinostat', 'Dark, slowly turning (clinostat: no gravity effect)']], onChange: v => setS('light', v) });
+  const playBtn = h('button', { class: 'btn small', 'aria-pressed': 'false' });
+  const setPlay = p => { o.playing = p; env?.setOption?.('playing', p); playBtn.textContent = p ? '⏸ Pause growth' : '▶ Grow'; playBtn.setAttribute('aria-pressed', p ? 'false' : 'true'); };
+  playBtn.onclick = () => setPlay(!o.playing);
+  setPlay(settings.reducedMotion ? false : o.playing !== false);   // reduced motion: growth waits for the learner
+  const rot = (deg, label) => h('button', { class: 'btn small', onclick: () => env?.setOption?.('rotate', deg) }, label);
+  const turns = h('div', { class: 'row' },
+    rot(90, '⟲ Turn seedling 90°'), rot(-90, '⟳ Turn seedling 90°'),
+    h('button', { class: 'btn small ghost', onclick: () => setS('orientation', 0) }, 'Restart upright'),
+    h('button', { class: 'btn small ghost', onclick: () => setS('orientation', 90) }, 'Restart on its side'));
+  const toggles = [['showAuxin', 'Auxin concentration (shading inside the tissue)'], ['showElongation', 'Elongation arrows (growth rate of each side)'], ['showLightRays', 'Light direction'], ['showGravity', 'Gravity direction']]
+    .map(([k, l]) => checkbox({ label: l, checked: o[k] ?? true, onChange: v => setS(k, v) }));
+  const speed = slider({ label: 'Speed (simulated hours per second)', min: 1, max: 12, step: 1, value: o.hoursPerSecond ?? 4, onInput: v => setS('hoursPerSecond', v) });
+  const step6 = h('button', { class: 'btn small', onclick: () => env?.setOption?.('advance', 6) }, '+6 hours');
+  const out = h('dl', { class: 'readout', 'aria-live': 'off' });
+  const deg = a => { let d = ((a % 360) + 360) % 360; return Math.round(d) + '°'; };
+  const cmp = (a, b) => a > b + 0.02 ? 'more' : a < b - 0.02 ? 'less' : 'about the same';
+  const tick = () => {
+    if (!out.isConnected) return;
+    const st = envId === 'seedling' && env?.getState?.();
+    if (st) {
+      const rows = [['Time', `${st.hours.toFixed(0)} h (of ${st.maxHours} h)`], ['Shoot tip points', deg(st.shootTip) + ' (90° = up)'], ['Root tip points', deg(st.rootTip) + ' (270° = down)']];
+      const z = st.shootZone, r = st.rootZone;
+      if (z && z.auxinLitSide !== undefined) rows.push(['Shoot: shaded side', `${cmp(z.auxinShadedSide, z.auxinLitSide)} auxin, grows ${cmp(z.growthShadedSide, z.growthLitSide)} than the lit side`]);
+      if (z && Math.abs(z.auxinLowerSide - z.auxinUpperSide) > 0.02) rows.push(['Shoot: lower side', `${cmp(z.auxinLowerSide, z.auxinUpperSide)} auxin, grows ${cmp(z.growthLowerSide, z.growthUpperSide)} than the upper side`]);
+      if (r && Math.abs(r.auxinLowerSide - r.auxinUpperSide) > 0.02) rows.push(['Root: lower side', `${cmp(r.auxinLowerSide, r.auxinUpperSide)} auxin, grows ${cmp(r.growthLowerSide, r.growthUpperSide)} than the upper side`]);
+      out.replaceChildren(...rows.flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
+    }
+    setTimeout(tick, 500);
+  };
+  setTimeout(tick, 60);
+  return h('div', {}, lightSel, h('div', { class: 'row' }, playBtn, step6), speed, turns, h('fieldset', { class: 'choice' }, h('legend', {}, 'Show'), toggles), out,
+    h('p', { class: 'hint' }, 'Turning the seedling does not straighten it: tissue that has already grown keeps its shape, and only the elongation zones near the tips respond to the new direction.'));
+}
+function stomaControl() {
+  const name = 'stoma-mode-' + Math.random().toString(36).slice(2, 6);
+  const modes = [['follow', 'Follow the plant (shared simulation: light, water, air)'], ['open', 'Fully open (turgid guard cells)'], ['partial', 'Partially open'], ['closed', 'Closed (flaccid guard cells)']];
+  const preset = { open: 1, partial: 0.4, closed: 0 };
+  overrides.delete('aperture');   // the selector starts on “follow”
+  const choose = m => {
+    if (m === 'follow') { overrides.delete('aperture'); driveEnv(); }
+    else { overrides.add('aperture'); env?.setOption?.('aperture', preset[m]); }
+  };
+  const fs = h('fieldset', { class: 'choice' }, h('legend', {}, 'Guard cells'),
+    modes.map(([v, l], i) => h('div', { class: 'opt' }, h('input', { type: 'radio', name, id: name + v, value: v, checked: i === 0 ? true : null, onchange: () => choose(v) }), h('label', { for: name + v }, l))));
+  const out = h('dl', { class: 'readout' });
+  const word = a => a < 0.03 ? 'closed' : a < 0.6 ? 'partially open' : 'open';
+  const tick = () => {
+    if (!out.isConnected) return;
+    const st = envId === 'stoma' && env?.getState?.();
+    if (st) out.replaceChildren(...[
+      ['Stoma', `${word(st.aperture)} (${Math.round(st.aperture * 100)}%; pore about ${st.poreWidthUm.toFixed(1)} µm wide)`],
+      ['Water vapour through stomata', st.stomatalWater.toFixed(1)],
+      ['Water vapour through cuticle', st.cuticularWater.toFixed(1)],
+      ['CO₂ entering', st.co2Entry.toFixed(1)]
+    ].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
+    setTimeout(tick, 400);
+  };
+  setTimeout(tick, 50);
+  return h('div', {}, fs, out, h('p', { class: 'hint' }, 'Relative rates from the shared plant model. In “follow” mode, try dimming the light or drying the soil.'));
 }
 function openHotspot(stop, hs, fromMarker) {
   state.hotspots[hs.id] = Date.now(); app.saveProgressSoon();
@@ -318,6 +394,7 @@ async function goto(stopId, { fly = true } = {}) {
   const u = new URL(location.href); if (u.searchParams.get('stop') !== stop.id && !session.mission) { u.searchParams.set('stop', stop.id); history.replaceState(null, '', u); }
   $('#panel').scrollTop = 0; $('#stop-title').focus({ preventScroll: true });
   announce(`${stop.title}. ${CHECKPOINTS.find(c => c.id === stop.cp).title}.`);
+  if (stop.env !== envId) { $('#markers').replaceChildren(); markerEls = []; } // old anchors belong to the old scene
   await showEnvironment(stop.env, stop);
   if (current !== stop.id) return;
   if (env) {
@@ -500,9 +577,15 @@ async function cinematic() {
   env.setOption('gas', false); env.setOption('overlay', 'none');
   cin.hidden = true;
 }
-function legend() {
-  const l = $('#legend'); l.querySelector('ul').replaceChildren(...PARTICLE_KEY.map(p => h('li', {}, h('span', { class: 'sw', style: { background: '#' + p.color.toString(16).padStart(6, '0') } }), p.label)));
-  l.querySelector('.hint').textContent = t('legendNote');
+/** Particle key: an environment may supply its own entries ({label, color} or {label, gradient:[c1,c2,…]})
+ * and note; otherwise the series-wide key is shown. */
+function legend(e = null) {
+  const hex = c => '#' + c.toString(16).padStart(6, '0');
+  const items = e?.legend || PARTICLE_KEY;
+  const l = $('#legend'); l.querySelector('ul').replaceChildren(...items.map(p => h('li', {},
+    p.gradient ? h('span', { class: 'sw grad', style: { background: `linear-gradient(90deg, ${p.gradient.map(hex).join(', ')})` } })
+      : h('span', { class: 'sw', style: { background: hex(p.color) } }), p.label)));
+  l.querySelector('.hint').textContent = e?.legendNote || t('legendNote');
 }
 
 /* ────────────────────────────── boot */

@@ -4,7 +4,8 @@
  * (phloem outside, xylem inside, cambium between). Tomato (Solanaceae) bundles
  * are bicollateral: a small internal phloem strand sits inside the xylem.
  */
-import { THREE, PAL, materials, lightRig, backdrop, rng, canvasTexture, ParticleStream, anchors, instanced, V, curve } from './common.js';
+import { THREE, PAL, materials, lightRig, backdrop, rng, canvasTexture, ParticleStream, anchors, instanced, V, curve, mergeGeometries } from './common.js';
+import { ELEMENTS } from '../sim/molecules.js';
 
 const BUNDLES = 9, RB = 3.3, TOP = 0, BOT = -8, WEDGE_TO = -4;
 const inWedge = a => { const x = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return x > 0.05 && x < Math.PI / 2 - 0.05; };
@@ -117,7 +118,8 @@ export function buildXylem({ quality }) {
     }
     g.strokeStyle = 'rgba(90,60,20,0.35)'; for (let i = 0; i < 30; i++) { g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(r() * w, 0); g.lineTo(r() * w, h); g.stroke(); }
   }, { repeat: [3, 1] });
-  const wallMat = mat(0xffffff, { map: pitTex, side: THREE.BackSide, roughness: 0.7 });
+  // walls are seen THROUGH the water that fills the vessel, so they carry a slight aqueous tint
+  const wallMat = mat(0xe2ecf2, { map: pitTex, side: THREE.BackSide, roughness: 0.7 });
   for (let i = 0; i < N; i++) {
     const rr = RAD * (0.95 + R() * 0.1);
     const el = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, EL, 36, 1, true), wallMat);
@@ -126,20 +128,38 @@ export function buildXylem({ quality }) {
     const rim = new THREE.Mesh(new THREE.TorusGeometry(rr - 0.05, 0.12, 8, 40), mat(PAL.ligninDark, { roughness: 0.6 }));
     rim.rotation.x = Math.PI / 2; rim.position.y = i * EL - EL * 2 - EL / 2; travel.add(rim);
   }
-  // continuous water column: streaks move together (cohesion), dissolved ions carried along
-  const streakGeo = new THREE.CapsuleGeometry(0.012, 0.22, 2, 6);
-  const nStreak = low ? 160 : 380;
-  const streaks = new THREE.InstancedMesh(streakGeo, new THREE.MeshBasicMaterial({ color: 0xd8f0ff, transparent: true, opacity: 0.35 }), nStreak);
-  const sPos = Array.from({ length: nStreak }, () => { const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (RAD - 0.15); return [Math.cos(a) * r, R() * EL * N - EL * 2, Math.sin(a) * r]; });
-  group.add(streaks);
-  const nIon = low ? 20 : 50;
-  const ions = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.07), mat(PAL.nitrate, { emissive: PAL.nitrate, emissiveIntensity: 0.4 }), nIon);
-  const mgs = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.08), mat(PAL.magnesium, { emissive: PAL.magnesium, emissiveIntensity: 0.4 }), nIon);
-  const iPos = Array.from({ length: nIon * 2 }, () => { const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (RAD - 0.2); return [Math.cos(a) * r, R() * EL * N - EL * 2, Math.sin(a) * r]; });
+  // ---- V1.1: the lumen is FULL of liquid water ----
+  // The narrowest vessel element has radius 0.95·RAD and its perforation rim reaches 0.17 inwards,
+  // so everything carried in the water is kept inside LUMEN_R (checked by the browser tests).
+  const LUMEN_R = RAD * 0.95 - 0.27;
+  // 1. the water volume: a faintly blue body of water lining the inside of the walls (seen from
+  //    within, its far side tints the walls behind it). It sits inside the walls, never on them.
+  const column = new THREE.Mesh(new THREE.CylinderGeometry(RAD * 0.95 - 0.12, RAD * 0.95 - 0.12, EL * N, 36, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0x3d9be6, transparent: true, opacity: 0.27, side: THREE.BackSide, depthWrite: false }));
+  column.position.y = EL * N / 2 - EL * 2; column.renderOrder = 1; group.add(column);
+  // 2. water TRACER molecules: real H2O shape — one O, two H, H–O–H angle 104.5° — each one marking
+  //    a parcel of the continuous liquid. They all move up together (cohesion) at the flow speed.
+  const bond = 0.075, half = 104.5 / 2 * Math.PI / 180;
+  const atom = (el, r, x, y) => { const g = new THREE.SphereGeometry(r, low ? 8 : 12, low ? 6 : 9); g.translate(x, y, 0);
+    const c = new THREE.Color(ELEMENTS[el].color), n = g.attributes.position.count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
+  const waterGeo = mergeGeometries([atom('O', 0.05, 0, 0), atom('H', 0.034, Math.sin(half) * bond, Math.cos(half) * bond), atom('H', 0.034, -Math.sin(half) * bond, Math.cos(half) * bond)]);
+  const nTracer = low ? 100 : 230;
+  const tracers = new THREE.InstancedMesh(waterGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.3, emissive: 0x404040, emissiveIntensity: 0.6 }), nTracer);
+  const inLumen = (margin) => { const a = R() * Math.PI * 2, r = Math.sqrt(R()) * (LUMEN_R - margin); return [Math.cos(a) * r, R() * EL * N - EL * 2, Math.sin(a) * r]; };
+  const tPos = Array.from({ length: nTracer }, () => inLumen(0.1)), tSpin = tPos.map(() => [R() * 6, R() * 6, R() * 6, 0.5 + R()]);
+  group.add(tracers);
+  // 3. dissolved mineral ions: different shapes AND colours from water (octahedra = nitrate, tetrahedra = Mg²⁺)
+  const nIon = low ? 18 : 40;
+  const ions = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.075), mat(PAL.nitrate, { emissive: PAL.nitrate, emissiveIntensity: 0.4 }), nIon);
+  const mgs = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(0.085), mat(PAL.magnesium, { emissive: PAL.magnesium, emissiveIntensity: 0.4 }), nIon);
+  const iPos = Array.from({ length: nIon * 2 }, () => inLumen(0.1));
   group.add(ions, mgs);
-  // the water column fills the vessel: a faint tinted volume
-  const column = new THREE.Mesh(new THREE.CylinderGeometry(RAD - 0.08, RAD - 0.08, EL * N, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0x6fb6e6, transparent: true, opacity: 0.12, side: THREE.BackSide, depthWrite: false }));
-  column.position.y = EL * N / 2 - EL * 2; group.add(column);
+  // 4. direction of transport: towards the leaves (up the vessel)
+  const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvasTexture(640, 128, (g, w, h) => { g.fillStyle = 'rgba(255,253,246,0.9)'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 28); g.fill(); g.fillStyle = '#1f4d7a'; g.font = 'bold 46px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('towards the leaves', 120, h / 2 + 2);
+    g.beginPath(); g.moveTo(70, 22); g.lineTo(100, 62); g.lineTo(80, 62); g.lineTo(80, 106); g.lineTo(60, 106); g.lineTo(60, 62); g.lineTo(40, 62); g.closePath(); g.fill(); }), fog: false, depthWrite: false, depthTest: false, transparent: true }));
+  sign.scale.set(3, 0.6, 1); sign.position.set(0, 16, 0); sign.renderOrder = 3; group.add(sign);
+
   // cohesion overlay (Beyond GCSE): chain of hydrogen-bonded water molecules
   const chain = new THREE.Group(); chain.visible = false; group.add(chain);
   for (let i = 0; i < 26; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), mat(PAL.water, { emissive: 0x1a5a90, emissiveIntensity: 0.4 })); s.position.set(0.5 + Math.sin(i * 0.7) * 0.12, -3 + i * 0.45, -0.3); chain.add(s); if (i) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.45, 4), mat(0xffffff)); l.position.set(0.5 + Math.sin((i - 0.5) * 0.7) * 0.12, -3 + (i - 0.5) * 0.45, -0.3); chain.add(l); } }
@@ -147,17 +167,33 @@ export function buildXylem({ quality }) {
   const a = anchors({ wall: [RAD * 0.75, 2.5, -RAD * 0.65], pit: [-RAD * 0.8, 3.5, -RAD * 0.5], rim: [0.6, EL * 0.5 + 0.3, -RAD + 0.25], column: [0, 6, -0.4], ions: [-0.5, 4, -0.6], chain: [0.5, 2, -0.3] });
   const views = { overview: { pos: [0, -3, 0.3], target: [0, 8, 0], fov: 70 }, wall: { pos: [0.2, 1, 0.6], target: [-RAD, 3.5, -0.5], fov: 65 }, rim: { pos: [0, -1, 0.5], target: [0, EL * 0.5, -0.6], fov: 70 } };
   let options = { flow: 1, cohesion: false };
-  const d = new THREE.Object3D(); let offset = 0;
+  const d = new THREE.Object3D(); let offset = 0, t = 0;
+  const L = EL * N, wrapY = y => ((y + EL * 2) % L + L) % L - EL * 2;
+  let maxR = 0;
   function update(dt) {
     chain.visible = options.cohesion;
-    const speed = 1.4 * options.flow; offset = (offset + dt * speed);
+    // speed follows the shared simulation's transpiration rate (options.flow from driveEnv)
+    const speed = 1.4 * options.flow; offset += dt * speed; t += dt;
     travel.position.y = -(offset * 0.15 % EL);                // walls drift past slowly (we drift up)
-    const L = EL * N;
-    sPos.forEach((p, i) => { let y = ((p[1] + offset + EL * 2) % L + L) % L - EL * 2; d.position.set(p[0], y, p[2]); d.rotation.set(0, 0, 0); d.scale.set(1, 0.6 + options.flow, 1); d.updateMatrix(); streaks.setMatrixAt(i, d.matrix); });
-    iPos.forEach((p, i) => { let y = ((p[1] + offset + EL * 2) % L + L) % L - EL * 2; d.position.set(p[0], y, p[2]); d.rotation.set(offset + i, offset * 0.5, 0); d.scale.setScalar(1); d.updateMatrix(); (i < nIon ? ions : mgs).setMatrixAt(i % nIon, d.matrix); });
-    streaks.instanceMatrix.needsUpdate = ions.instanceMatrix.needsUpdate = mgs.instanceMatrix.needsUpdate = true;
+    maxR = 0;
+    tPos.forEach((p, i) => {
+      const sp = tSpin[i], wob = 0.02 * Math.sin(t * 2 * sp[3] + i);          // gentle thermal jiggle, not a drift
+      d.position.set(p[0] + wob, wrapY(p[1] + offset), p[2] - wob);
+      d.rotation.set(sp[0] + t * sp[3], sp[1] + t * 0.7 * sp[3], sp[2]); d.scale.setScalar(1); d.updateMatrix(); tracers.setMatrixAt(i, d.matrix);
+      maxR = Math.max(maxR, Math.hypot(d.position.x, d.position.z) + 0.11);
+    });
+    iPos.forEach((p, i) => { d.position.set(p[0], wrapY(p[1] + offset), p[2]); d.rotation.set(offset + i, offset * 0.5, 0); d.scale.setScalar(1); d.updateMatrix(); (i < nIon ? ions : mgs).setMatrixAt(i % nIon, d.matrix); maxR = Math.max(maxR, Math.hypot(p[0], p[2]) + 0.09); });
+    tracers.instanceMatrix.needsUpdate = ions.instanceMatrix.needsUpdate = mgs.instanceMatrix.needsUpdate = true;
   }
-  return { group, update, anchors: a, views, background: 0x8fb9d2, fog, minDistance: 0.05, maxDistance: 1.4, setOption(k, v) { options[k] = v; } };
+  const legend = [
+    { label: 'Water molecule tracer, H₂O (O red, H white): marks the moving water column', color: 0xe8221c },
+    { label: 'Liquid water filling the vessel (pale blue)', color: 0xa9d4f2 },
+    { label: 'Nitrate ion (dissolved, symbolic)', color: PAL.nitrate },
+    { label: 'Magnesium ion (dissolved, symbolic)', color: PAL.magnesium }
+  ];
+  const legendNote = 'Each tracer marks water within a continuous column; the vessel is full of water. Everything moves up, towards the leaves, at a speed set by the transpiration rate. Not to scale.';
+  return { group, update, anchors: a, views, background: 0x8fb9d2, fog, minDistance: 0.05, maxDistance: 1.4, legend, legendNote, setOption(k, v) { options[k] = v; },
+    getState: () => ({ flow: options.flow, tracers: nTracer, ions: nIon * 2, maxParticleRadius: +maxR.toFixed(3), lumenRadius: +(RAD * 0.95 - 0.17).toFixed(3), offset }) };
 }
 
 /** Phloem: living sieve tube elements with sieve plates + companion cells. Two tubes carry sucrose in opposite directions. */

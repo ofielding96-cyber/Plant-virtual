@@ -83,27 +83,37 @@ export function buildLeaf({ quality }) {
   group.add(instanced(chlGeo, cutMat(PAL.chloroplast, { roughness: 0.45 }), chl));
 
   // ---- vascular bundle (vein): xylem towards the upper surface, phloem below, bundle sheath around ----
-  const veinLen = FRONT - Z0;
+  // V1.1: no surface may lie ON the section plane (z = FRONT) or share a plane with another
+  // surface. Open walls run 0.6 past the cut so the clipping plane slices through them; closed
+  // solids (parenchyma fill, water columns, sieve tubes) stop just BEHIND the cut, each at a
+  // different depth, so their end faces read as the cut face without z-fighting or clip noise.
+  const veinLen = FRONT - Z0, PAST = 0.6;
+  const along = len => ({ len, z: Z0 + len / 2 });   // a run starting at the back face Z0
+  const runPast = along(veinLen + PAST), endAt = back => along(veinLen - back);
   const sheath = [];
   for (let i = 0; i < 16; i++) {
     const a = i / 16 * Math.PI * 2;
-    sheath.push({ p: [VEIN.x + Math.cos(a) * VEIN.r, VEIN.y + Math.sin(a) * VEIN.r * 0.85, (FRONT + Z0) / 2], r: [Math.PI / 2, 0, 0], s: [1, 1, 1] });
+    sheath.push({ p: [VEIN.x + Math.cos(a) * VEIN.r, VEIN.y + Math.sin(a) * VEIN.r * 0.85, runPast.z], r: [Math.PI / 2, 0, 0], s: [1, 1, 1] });
   }
-  group.add(instanced(new THREE.CapsuleGeometry(0.5, veinLen - 1, 4, 10), cutMat(0xcde6a8, { map: speckleTexture('#cfe8a8', '#5f9e45', 40, 9) }), sheath));
+  group.add(instanced(new THREE.CapsuleGeometry(0.5, runPast.len - 1, low ? 2 : 4, low ? 8 : 10), cutMat(0xcde6a8, { map: speckleTexture('#cfe8a8', '#5f9e45', 40, 9) }), sheath));
   const xyl = [], phl = [];
   [[0, 0.75, 0.42], [-0.85, 0.55, 0.34], [0.85, 0.55, 0.34], [-0.4, 1.35, 0.28], [0.45, 1.35, 0.3], [0, 0.0, 0.24]].forEach(([dx, dy, r]) => xyl.push({ dx, dy, r }));
-  for (let i = 0; i < 12; i++) phl.push({ dx: (i % 4 - 1.5) * 0.45 + (R() - 0.5) * 0.1, dy: -0.55 - Math.floor(i / 4) * 0.38, r: 0.15 + R() * 0.05 });
-  const xMat = cutMat(PAL.lignin, { roughness: 0.5 }), xIn = cutMat(0x6fb0e0, { roughness: 0.2, transparent: true, opacity: 0.8 });
+  for (let i = 0; i < 12; i++) phl.push({ dx: (i % 4 - 1.5) * 0.45 + (R() - 0.5) * 0.1, dy: -0.55 - Math.floor(i / 4) * 0.42, r: 0.15 + R() * 0.05 });
+  // opaque water: a transparent column inside an opaque wall sorted badly from some angles
+  const xMat = cutMat(PAL.lignin, { roughness: 0.5 }), xIn = cutMat(0x7dbbe6, { roughness: 0.15 });
+  const water = endAt(0.06);
   for (const v of xyl) {
-    const wall = new THREE.Mesh(new THREE.CylinderGeometry(v.r, v.r, veinLen, 16, 1, true), xMat);
-    wall.rotation.x = Math.PI / 2; wall.position.set(VEIN.x + v.dx, VEIN.y + v.dy, (FRONT + Z0) / 2); group.add(wall);
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(v.r * 0.82, v.r * 0.82, veinLen, 12, 1, false), xIn); // continuous water column
-    col.rotation.x = Math.PI / 2; col.position.copy(wall.position); group.add(col);
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(v.r, v.r, runPast.len, 16, 1, true), xMat);
+    wall.rotation.x = Math.PI / 2; wall.position.set(VEIN.x + v.dx, VEIN.y + v.dy, runPast.z); group.add(wall);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(v.r * 0.82, v.r * 0.82, water.len, 12, 1, false), xIn); // continuous water column
+    col.rotation.x = Math.PI / 2; col.position.set(VEIN.x + v.dx, VEIN.y + v.dy, water.z); group.add(col);
   }
-  group.add(instanced(new THREE.CylinderGeometry(1, 1, veinLen, 8), cutMat(PAL.phloem, { roughness: 0.6 }), phl.map(p => ({ p: [VEIN.x + p.dx, VEIN.y + p.dy, (FRONT + Z0) / 2], r: [Math.PI / 2, 0, 0], s: [p.r, 1, p.r] }))));
-  // bundle interior fill (parenchyma) behind vessels
-  const fill = new THREE.Mesh(new THREE.CylinderGeometry(VEIN.r * 0.92, VEIN.r * 0.92, veinLen, 20), cutMat(0xe6f0cf)); fill.scale.set(1, 1, 0.85);
-  fill.rotation.x = Math.PI / 2; fill.position.set(VEIN.x, VEIN.y, (FRONT + Z0) / 2); fill.scale.set(0.98, 1, 0.84); group.add(fill);
+  const sieve = endAt(0.03);
+  group.add(instanced(new THREE.CylinderGeometry(1, 1, sieve.len, 8), cutMat(PAL.phloem, { roughness: 0.6 }), phl.map(p => ({ p: [VEIN.x + p.dx, VEIN.y + p.dy, sieve.z], r: [Math.PI / 2, 0, 0], s: [p.r, 1, p.r] }))));
+  // bundle interior fill (parenchyma) behind the vessels, recessed furthest
+  const fillRun = endAt(0.12);
+  const fill = new THREE.Mesh(new THREE.CylinderGeometry(VEIN.r * 0.92, VEIN.r * 0.92, fillRun.len, 20), cutMat(0xe6f0cf));
+  fill.rotation.x = Math.PI / 2; fill.position.set(VEIN.x, VEIN.y, fillRun.z); fill.scale.set(0.98, 1, 0.84); group.add(fill);
 
   // ---- spongy mesophyll: irregular cells, interconnected air spaces ----
   const tunnel = { x: -7.5, y: 2.7 };
@@ -127,7 +137,9 @@ export function buildLeaf({ quality }) {
   // moist cell surfaces: thin water film on a few spongy cells near the cavity (evaporation sites)
   const filmMat = new THREE.MeshStandardMaterial({ color: PAL.waterFilm, transparent: true, opacity: 0.25, depthWrite: false, clippingPlanes: clip });
   const wetCells = spongy.filter(s => stomata.some(([sx, sz]) => Math.hypot(s.p.x - sx, s.p.z - sz) < 4));
-  for (let g = 0; g < 3; g++) group.add(instanced(spGeos[g], filmMat, wetCells.filter(s => s.g === g).map(s => ({ p: s.p.toArray(), r: s.rot, s: s.r * 1.06 }))));
+  // fixed render order: the three film meshes are drawn in a stable order instead of being
+  // re-sorted by distance every frame (which made overlapping films pop as the camera moved)
+  for (let g = 0; g < 3; g++) { const f = instanced(spGeos[g], filmMat, wetCells.filter(s => s.g === g).map(s => ({ p: s.p.toArray(), r: s.rot, s: s.r * 1.06 }))); f.renderOrder = 2 + g; group.add(f); }
 
   // ---- gas paths through the air spaces (planned to avoid cells) ----
   const clear = p => !spongy.some(q => q.p.distanceTo(p) < q.r * 1.05 + 0.12) && Math.hypot(p.x - VEIN.x, p.y - VEIN.y) > VEIN.r + 0.3;

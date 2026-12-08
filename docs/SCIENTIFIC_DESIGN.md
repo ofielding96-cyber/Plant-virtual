@@ -28,7 +28,10 @@ Priorities, in order: **scientific accuracy → curriculum alignment → immersi
 - **Xylem (CP3).** Interior view of a vessel element.
   - Lignified pitted walls.
   - Only a **rim** remains where the end wall was: there is no cytoplasm and no nucleus.
-  - Water moves as a **continuous column**. All streaks advance together at a speed set by the transpiration rate, and there is no pump.
+  - Water moves as a **continuous column** (V1.1). The lumen is filled by a pale-blue aqueous volume, inside which water molecules are drawn as one oxygen and two hydrogen atoms at the correct 104.5° bond angle.
+  - Dissolved mineral ions have their own shapes and colours: nitrate as octahedra and magnesium as tetrahedra, with a legend.
+  - Everything in the column moves **together and upwards**, towards the leaves (labelled in the scene), at a speed set by the shared model's transpiration rate. There is no pump.
+  - Every particle stays inside the lumen. The scene reports its largest particle radius and the lumen radius, and the browser tests check that the first is smaller.
   - A cohesion chain view is offered as Beyond-GCSE enrichment.
 - **Phloem (CP3).**
   - Living sieve-tube elements, sieve plates with pores, companion cells (nucleus, mitochondria) and plasmodesmata.
@@ -42,9 +45,14 @@ Priorities, in order: **scientific accuracy → curriculum alignment → immersi
   6. Lower epidermis with most of the stomata.
 
   Guard cells are the only epidermal cells with chloroplasts.
-- **Stoma (CP5).**
-  - Kidney-shaped guard cells, modelled as arcs with a thicker inner wall.
-  - Aperture is driven by the model (or a slider).
+- **Stoma (CP5), rebuilt in V1.1 (`js/sim/guardCell.js`, `js/scenes/cells.js`).**
+  - Two separate kidney-shaped guard cells, each with its own wall, a translucent protoplast and chloroplasts inside it. The wall is thicker on the pore side (inner wall) than on the outer side. The guard cells sit in a collar of ordinary epidermal (pavement) cells, which have no chloroplasts.
+  - **Turgor changes the shape, not the size.** Each cell keeps its length, and only how far its middle bows away from the other cell changes. When turgid, the cells bow apart and open a pore about 3 µm wide. When flaccid, they straighten until the **inner walls meet along the whole pore** (aperture 0).
+  - Three named states with GCSE explanations: open (turgid), partially open, closed (flaccid). There is also a "follow the plant" mode, where the opening follows the shared plant simulation (light, soil water, air). The light and soil-water sliders on the stop drive that same model.
+  - The pore leads into the sub-stomatal air space. Water vapour leaves and CO₂ enters only through the pore, and both streams thin out and stop as the stoma closes.
+  - **Cuticular transpiration** is shown separately: a few slow, pale vapour particles cross the cuticle away from the pore. They continue when the stoma is closed.
+  - The rates come from `gasExchange()` in the plant model. Stomatal water loss = transpiration × the stomatal share of conductance. Cuticular water loss uses the cuticular conductance alone (0.03, about 3% of a fully open stoma). CO₂ entry is through the stomata only. At the default conditions, an open stoma gives relative values of 32 (stomatal water), 1.0 (cuticular water) and 56 (CO₂). Partly open gives 17, 1.3 and 30. Closed gives 0, 1.6 and 0.
+  - The **open/closed comparison lab** (`stomaCompare`) draws all three states side by side from the same shape function, with bars for pore width, vapour loss through the stomata, vapour loss through the cuticle, and CO₂ entry.
   - A cut section shows evaporation from moist mesophyll surfaces into the air space, then vapour diffusing out. **No liquid water leaves the pore** (M9).
 - **Palisade cell (CP6).**
   - Cellulose wall, membrane, a thin peripheral cytoplasm, a large vacuole, nucleus, mitochondria and chloroplasts.
@@ -58,11 +66,24 @@ Priorities, in order: **scientific accuracy → curriculum alignment → immersi
   - The Advanced option shows 6CO₂ + 12H₂O → C₆H₁₂O₆ + 6O₂ + 6H₂O, with water-derived oxygen haloed in blue (M15).
   - Light is drawn as an **arrow of energy, never as particles** (M14).
 - **Seedling and meristem (CP8).**
-  - Shoot and root grow by differential elongation computed in `js/sim/tropism.js`, with auxin shown as symbolic dots.
+  - Shoot and root grow by differential elongation computed in `js/sim/tropism.js`.
+  - **V1.1: auxin is shown inside the tissue.** Each organ is drawn as a longitudinal section (cut open lengthways, inside a faint translucent epidermis). It has four files of cells with visible cell walls. The cells are shaded by **relative** auxin concentration (pale lilac → deep purple). Both flanks always contain auxin; only the difference matters. There are no floating dots. The legend says the shading is an illustrative concentration map, and that organ widths are exaggerated about 2×.
+  - In the **elongation zones** near the tips, orange arrows on each flank show the relative elongation rate (longer = faster). A small purple arrow at the shoot tip shows auxin moving across to the side with more auxin.
+  - Separate toggles for auxin shading, elongation arrows, light direction (lamp and rays) and gravity direction. Growth can be played, paused, sped up (1–12 simulated hours per second) or stepped 6 hours at a time. With reduced motion, growth does not start until the learner presses Grow.
+  - The learner can **turn the grown seedling** 90° either way. Turning does not reset or straighten it. Tissue behind the elongation zone keeps its shape, and only new growth responds to the new direction of gravity or light. A change of light also never resets the seedling.
+  - Roots grow in clear agar so they can be seen.
   - The meristem is shown as a longitudinal root tip: root cap → dividing cells (with chromosomes) → elongation → differentiation (root hair, xylem).
 - **Research centre (CP9).**
   - Greenhouse with vents, lamps, heating pipes, CO₂ tubes and drip irrigation, plus tissue-culture jars at three stages.
   - Diagnostic specimens with procedurally generated leaf textures for nitrate deficiency (stunted, pale), magnesium deficiency (interveinal chlorosis), TMV (mosaic), rose black spot (a rose with black/purple spots and yellowing) and aphids.
+
+## 2a. Rendering decisions (V1.1)
+
+- **Scenes are built before they are shown.** A new scene is assembled off-screen, its shaders are compiled (`compileAsync`, including objects that start hidden), and it replaces the old scene in a single frame. A newer navigation request cancels an older one that is still building. Under reduced motion there is no camera transition.
+- **Depth precision.** The camera's near and far planes are set per scene from its zoom limits, instead of one global 0.01–500 range (a 50,000:1 ratio). This removes depth fighting between close surfaces.
+- **No coplanar surfaces.** In the leaf vein, the ends of the xylem, phloem and sheath cells used to lie exactly on the cutting plane and flickered as a speckle. They now either run past the cut, so the clip plane opens them cleanly, or stop just short of it.
+- **Stable transparency.** Translucent layers have a fixed draw order, so they do not swap order (and pop) as the camera moves.
+- **No toggling.** Particle streams fade their density in and out instead of switching on and off. In the greenhouse, the CO₂ and O₂ streams used to switch abruptly whenever net photosynthesis crossed zero.
 
 ## 3. Curriculum precision decisions
 
@@ -118,10 +139,13 @@ All outputs are **relative/arbitrary units** and are labelled as model output. T
   - Prices are round illustrative figures, not market data.
 - **Tropism (`js/sim/tropism.js`).** Organs are chains of segments, and only the elongation zone grows.
   - Auxin asymmetry comes from gravity (towards the lower flank) and unilateral light (towards the shaded flank, shoots only).
+  - The asymmetry is −0.6 × (horizontal component of the organ's direction) for gravity, so an exactly vertical organ has **no** gradient. For one-sided light it is −0.5 × (light direction across the organ). It is capped so that each flank's relative concentration stays between 0.275 and 0.725, which means neither side ever has no auxin.
   - Shoot elongation rises with auxin (0.4 + 1.2c). Root elongation falls with auxin (1.6 − 1.4c).
+  - Bending gains were lowered in V1.1 so that responses are gradual. A horizontal shoot turns upright in about 24 simulated hours and a root in about 12. A shoot lit from one side leans about 40° towards the light by 24 hours, where the light and gravity responses balance.
+  - Segments behind the elongation zone (shoot 6 mm, root 2.5 mm) no longer change angle, so already-grown tissue never straightens or re-bends.
   - Shoots grow 1.5× longer in darkness (etiolation).
   - A clinostat removes the gravity term.
-  - Unit tests cover: positive phototropism, negative and positive gravitropism, no bending under uniform light, and no gravitropic bending on a clinostat.
+  - Unit tests cover: positive phototropism, negative and positive gravitropism, no bending under uniform light, and no gravitropic bending on a clinostat. V1.1 adds: no gradient in a vertical organ; more auxin on the lower side of a horizontal organ (with some still on the upper side); rotation preserving the grown shape; and mature tissue not changing after further growth.
 
 ## 5. Investigation data
 

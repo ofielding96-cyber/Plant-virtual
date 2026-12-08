@@ -55,6 +55,33 @@ The other ten environments were then built and checked in the same way. Screensh
 |---|---|
 | Hotspot markers sit on their anchors, with labels that can be turned off | ✅ |
 | Panel layout on a 1366×800 laptop | ✅ |
-| Panel layout on a 390×844 phone (panel under the 3D view) | ✅ |
+| Panel layout on a 390×844 phone (panel under the 3D view) | ✅ After fix: the scale bar overlapped the Particle key button. It now sits above it on narrow screens, and hotspot markers draw on top of the (decorative) scale bar |
 | High-contrast mode | ✅ |
 | Text rendering | ✅ After fix: the panel showed “nullnull” because native `replaceChildren` prints `null`; DOM helpers are now null-safe |
+
+## V1.1 — scientific and visual corrections
+
+The eight views named in the V1.1 brief were captured before the changes (from the V1.0 build) and after them, with `node tests/v11-shots.mjs before|after`. Both runs used the same viewport (1366×800), browser and software renderer. Images are in `docs/screenshots/v1.1/`. The tropism "after" shots are grown deterministically to a fixed simulated time, using the scene's "+hours" step; the "before" shots used V1.0's free-running growth. The same limits apply as above: the images were inspected by the developer (an AI model), not by a person.
+
+| View | Before (V1.0) | After (V1.1) | Criteria checked in the after image |
+|---|---|---|---|
+| Leaf vascular section (`c4-vein`) | `before-01-leaf-section.png`: speckled vein, 4.6% of pixels flickering under sub-pixel camera movement | `after-01-leaf-section.png` | ✅ Clean xylem and phloem cut faces with water visible in the xylem; no speckle (shimmer 0.015%) |
+| Xylem water (`c3-xylem`) | `before-02-xylem-water.png`: pale streaks and scattered ion shapes, no visible water body | `after-02-xylem-water.png` | ✅ Pale-blue continuous column; H₂O drawn as O + 2 H at 104.5°; nitrate and Mg²⁺ ions in distinct shapes; "towards the leaves" label; all particles inside the lumen (largest radius 1.28 vs lumen 1.35) |
+| Open stoma (`c5-stoma`) | `before-03-stoma-open.png`: one ring (torus) instead of two separate guard cells | `after-03-stoma-open.png` | ✅ Two separate kidney-shaped guard cells with chloroplasts, thick inner walls and a wide pore (3.2 µm); vapour leaving and CO₂ entering through the pore |
+| Partially open stoma | `before-04-stoma-partial.png` | `after-04-stoma-partial.png` | ✅ Narrower pore (1.3 µm); fewer vapour and CO₂ particles (about half the open-stoma rates) |
+| Closed stoma | `before-05-stoma-closed.png`: one ring-shaped (torus) guard-cell pair that still showed an open pore with gas particles at aperture 0 | `after-05-stoma-closed.png` | ✅ Inner walls meet along the whole pore; guard cells straighter but the same length (10.4 vs 11 µm); no vapour or CO₂ through the pore; cuticular loss continues |
+| Shoot phototropism (`c8-photo`, shoot view, 10 h) | `before-06-shoot-phototropism.png`: auxin as purple dots outside the shoot and root, on both sides | `after-06-shoot-phototropism.png` | ✅ Section with cells; shaded side deep purple, lit side paler but not empty; longer orange arrows on the shaded side; lateral auxin arrow points to the shaded side; light rays show direction; tip has turned 28° towards the light |
+| Root gravitropism (`c8-gravi`, root view, 4 h) | `before-07-root-gravitropism.png` | `after-07-root-gravitropism.png` | ✅ More auxin on the lower side of the root tip; the upper side has the longer elongation arrow; the tip curves down; the older root behind the zone keeps its earlier shape |
+| Shoot gravitropism (`c8-gravi`, overview, 8 h) | `before-08-shoot-gravitropism.png` | `after-08-shoot-gravitropism.png` | ✅ More auxin and longer arrows on the lower side of the shoot; shoot curving up while the root curves down; gravity arrow shown |
+
+**Issues found while reviewing the V1.1 images, and fixed before the final capture**
+
+| Issue | Fix |
+|---|---|
+| Xylem water tint too weak, then so strong that the lignin looked grey | Wall tint and column opacity tuned (column opacity 0.27) |
+| "Towards the leaves" label clipped by the vessel wall | Drawn on top, with the arrow drawn in the label |
+| Chloroplasts poked out through the guard-cell walls | Placed inside a translucent protoplast at 0.6 of the radius |
+| The section view cut along the pore instead of across it | Stoma rotated 90°, so the section is the classic cross-section with the cavity below |
+| Tropism: the auxin shading was too faint to read (lit shading, then a linear-space colour ramp) | Unlit colours with no tone mapping, interpolated in sRGB, over the model's working range; organ widths exaggerated about 2× (stated in the legend) |
+| Tropism: organs reached their final angle within a few simulated hours, so the gradient vanished almost at once | Bending gains lowered: a horizontal shoot takes about 24 h and a root about 12 h |
+| Root close-up framed too wide, with the gravity arrow dominating | Camera brought closer to the root tip |

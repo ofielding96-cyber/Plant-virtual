@@ -264,7 +264,7 @@ export function buildPlantWorld({ quality }) {
   const co2In = new ParticleStream({ paths: gasIn, count: 50, color: PAL.co2, size: 0.05, speed: 0.15, seed: 2 });
   const o2Out = new ParticleStream({ paths: gasOut, count: 50, color: PAL.o2, size: 0.05, speed: 0.15, seed: 6 });
   const co2Out = new ParticleStream({ paths: gasOut, count: 30, color: PAL.co2, size: 0.05, speed: 0.12, seed: 12 });
-  [co2In, o2Out, co2Out].forEach(s => { s.mesh.visible = false; group.add(s.mesh); });
+  [co2In, o2Out, co2Out].forEach(s => { s.mesh.visible = false; s.setAmount(0); group.add(s.mesh); });
 
   const H = tomato.H;
   const a = anchors({
@@ -282,6 +282,7 @@ export function buildPlantWorld({ quality }) {
   };
   let options = { overlay: 'none', cutaway: false, meristems: false, day: 1, gas: false, xylemRate: 1, phloemRate: 1, net: 1 };
   const skyDay = new THREE.Color(0xffffff), skyNight = new THREE.Color(0x26304a);
+  const rawFade = dt => dt || 1 / 60; // keep fading while paused so the state is never stuck half-way
   function update(dt, t) {
     lenses.visible = options.cutaway; meristems.visible = options.meristems;
     meristems.children.forEach((m, i) => m.scale.setScalar(1 + 0.3 * Math.sin(t * 3 + i)));
@@ -293,9 +294,11 @@ export function buildPlantWorld({ quality }) {
     lights.dir.intensity = 1.7 * options.day; lights.hemi.intensity = 0.25 + 0.85 * options.day;
     sky.material.color.copy(skyNight).lerp(skyDay, options.day);
     lamps.material.emissiveIntensity = 1.2 * options.day;
-    const showGas = options.gas;
-    co2In.mesh.visible = showGas && options.net > 0; o2Out.mesh.visible = showGas && options.net > 0; co2Out.mesh.visible = showGas && options.net <= 0;
-    if (showGas) { co2In.update(dt); o2Out.update(dt); co2Out.update(dt); }
+    // day/night gas exchange: the two directions cross-fade with the size of the net rate,
+    // so values near the compensation point never toggle the streams on and off
+    const showGas = options.gas, n = Math.max(-1, Math.min(1, options.net * 4));
+    co2In.amount = o2Out.amount = showGas ? Math.max(0, n) : 0; co2Out.amount = showGas ? Math.max(0, -n) : 0;
+    for (const s of [co2In, o2Out, co2Out]) { s.mesh.visible = s.level > 0.003 || s.amount > 0; if (s.mesh.visible) s.update(dt, rawFade(dt)); }
   }
   return { group, update, anchors: a, views, background: 0xdcecf2, fog: new THREE.Fog(0xe6f0ee, 30, 90), minDistance: 1, maxDistance: 60, setOption(k, v) { options[k] = v; } };
 }

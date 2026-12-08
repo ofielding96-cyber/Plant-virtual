@@ -4,6 +4,8 @@ import { graphFigure } from '../ui/graph.js';
 import { photosynthesisTerms, limitingFactors, respirationRate, transpirationRate, stomatalTarget, vpd, SPECIES, DEFAULT_ENV, daylight, allocate, DEFAULT_SINKS, inverseSquare, describe, enzymeFactor } from '../sim/plantModel.js';
 import { greenhouseWeek, SEASONS, PRICES } from '../sim/greenhouse.js';
 import { createOrgan, growOrgan, tipAngle, organLength } from '../sim/tropism.js';
+import { gasExchange } from '../sim/plantModel.js';
+import { guardShape, poreWidthUm, STOMA_STATES } from '../sim/guardCell.js';
 
 const SUBSTANCES = [
   { id: 'water', name: 'Water (H₂O)', path: 'Soil → root hair (osmosis) → cortex → xylem → leaf mesophyll → evaporates → vapour diffuses out of stomata', rate: r => `uptake ${fmt(r.uptake)} · transpiration ${fmt(r.transp)}` },
@@ -154,6 +156,37 @@ export const SIMULATORS = {
       h('div', {}, fig, h('p', { class: 'hint' }, 'Respiration continues all day and all night. What we measure (net gas exchange) is photosynthesis minus respiration.')));
   } },
 
+  stomaCompare: { title: 'Stomata: open, partially open and closed', spec: ['4.2.3.1', '4.2.3.2'], render: app => {
+    // Top views drawn from the same guard-cell shape function as the 3D model; rates from the shared plant model.
+    const env = app.sim.env, full = gasExchange(env, 1);
+    const view = st => {
+      const W = 200, H = 120, k = 28, cx = W / 2, cy = H / 2, us = Array.from({ length: 41 }, (_, i) => -Math.cos(Math.PI * i / 40));
+      const cell = side => { const outer = us.map(u => { const q = guardShape(st.aperture, u); return [cx + q.x * k, cy - side * q.zo * k]; });
+        const inner = us.slice().reverse().map(u => { const q = guardShape(st.aperture, u); return [cx + q.x * k, cy - side * q.zi * k]; });
+        return `<path d="M${[...outer, ...inner].map(p => p.map(v => v.toFixed(1)).join(',')).join(' L')} Z" fill="#8fd06a" stroke="#2f6b25" stroke-width="2"/>`
+          + `<path d="M${inner.map(p => p.map(v => v.toFixed(1)).join(',')).join(' L')}" fill="none" stroke="#f3f6e4" stroke-width="3.2" stroke-linecap="round"/>`; };
+      return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${st.label} stoma, top view: ${st.aperture > 0 ? 'pore about ' + poreWidthUm(st.aperture).toFixed(1) + ' micrometres wide' : 'inner walls meeting, no pore'}"><rect width="${W}" height="${H}" fill="#e3efcf"/>${st.aperture > 0 ? `<path d="M${[...us.map(u => [cx + guardShape(st.aperture, u).x * k, cy - guardShape(st.aperture, u).zi * k]), ...us.slice().reverse().map(u => [cx + guardShape(st.aperture, u).x * k, cy + guardShape(st.aperture, u).zi * k])].map(p => p.map(v => v.toFixed(1)).join(',')).join(' L')} Z" fill="#2b3f27"/>` : ''}${cell(1)}${cell(-1)}</svg>`;
+    };
+    const rows = STOMA_STATES.map(st => ({ st, g: gasExchange(env, st.aperture) }));
+    const pct = (v, ref) => ref > 0 ? Math.round(100 * v / ref) + '%' : '0%';
+    const bar = (v, ref, col) => h('span', { class: 'bar', 'aria-hidden': 'true', style: { display: 'inline-block', height: '10px', width: Math.round(80 * Math.min(1, ref > 0 ? v / ref : 0)) + 'px', background: col, borderRadius: '3px', marginRight: '6px', verticalAlign: 'middle' } });
+    const cols = rows.map(({ st, g }) => h('div', { class: 'card' },
+      h('h3', {}, st.label),
+      h('div', { html: view(st) }),
+      h('p', { class: 'hint' }, st.turgor),
+      h('dl', { class: 'readout' },
+        h('dt', {}, 'Pore width'), h('dd', {}, st.aperture > 0 ? `about ${poreWidthUm(st.aperture).toFixed(1)} µm` : 'none (closed)'),
+        h('dt', {}, 'Water vapour via stomata'), h('dd', {}, bar(g.stomatalWater, full.stomatalWater, '#6fb6e6'), pct(g.stomatalWater, full.stomatalWater)),
+        h('dt', {}, 'Water vapour via cuticle'), h('dd', {}, bar(g.cuticularWater, full.stomatalWater, '#b8cfe0'), pct(g.cuticularWater, full.stomatalWater)),
+        h('dt', {}, 'CO₂ entering'), h('dd', {}, bar(g.co2Entry, full.co2Entry, '#7d8691'), pct(g.co2Entry, full.co2Entry))),
+      h('button', { class: 'btn small', onclick: async () => { await app.goto('c5-stoma'); const r = document.querySelector(`input[name^="stoma-mode-"][value="${st.id}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change')); } } }, 'Show this state in 3D')));
+    app.completeLab?.('stomaCompare');
+    return h('div', {},
+      h('p', {}, 'The same leaf in the current conditions of the shared plant simulation (light ', String(env.light), ', ', String(env.temp), ' °C, humidity ', String(env.humidity), '%). Percentages are relative to a fully open stoma.'),
+      h('div', { class: 'cols3' }, cols),
+      h('p', {}, 'Closing the stomata stops almost all water loss, but it also stops carbon dioxide getting in, so photosynthesis slows. A small amount of water is still lost through the waxy cuticle.'),
+      h('p', { class: 'hint' }, 'Guard cells open and close by changing shape as they gain or lose water (turgor). They do not slide or shrink as a whole.'));
+  } },
   tropism: { title: 'Tropism laboratory', spec: ['4.5.4.1'], render: app => {
     const st = { light: app.envOption?.('light') || 'left', orientation: app.envOption?.('orientation') || 0 };
     const out = h('p', { 'aria-live': 'polite' });
@@ -162,14 +195,19 @@ export const SIMULATORS = {
     const ensureEnv = () => { if (app.envId !== 'seedling') app.gotoEnv?.('seedling'); };
     const ctl = [
       select({ label: 'Light', value: st.light, options: [['left', 'From the left'], ['right', 'From the right'], ['above', 'From above'], ['uniform', 'All round (control)'], ['none', 'Darkness'], ['clinostat', 'Clinostat in darkness (no gravity response)']], onChange: v => { ensureEnv(); app.setEnvOption('light', v); } }),
-      select({ label: 'Seedling orientation', value: st.orientation, options: [[0, 'Upright'], [90, 'On its side']], onChange: v => { ensureEnv(); app.setEnvOption('orientation', +v); } }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn small', onclick: () => { ensureEnv(); app.setEnvOption('rotate', 90); } }, '⟲ Turn seedling 90°'),
+        h('button', { class: 'btn small', onclick: () => { ensureEnv(); app.setEnvOption('rotate', -90); } }, '⟳ Turn seedling 90°'),
+        h('button', { class: 'btn small ghost', onclick: () => { ensureEnv(); app.setEnvOption('orientation', 0); } }, 'Restart upright'),
+        h('button', { class: 'btn small ghost', onclick: () => { ensureEnv(); app.setEnvOption('orientation', 90); } }, 'Restart on its side')),
       slider({ label: 'Speed (simulated hours per second)', min: 1, max: 12, value: 4, onInput: v => app.setEnvOption('hoursPerSecond', v) }),
-      checkbox({ label: 'Show auxin (symbolic purple dots)', checked: true, onChange: v => app.setEnvOption('showAuxin', v) })
+      ...[['showAuxin', 'Auxin concentration (shading inside the tissue)'], ['showElongation', 'Elongation arrows (growth rate of each side)'], ['showLightRays', 'Light direction'], ['showGravity', 'Gravity direction']]
+        .map(([k, l]) => checkbox({ label: l, checked: app.envOption?.(k) ?? true, onChange: v => { ensureEnv(); app.setEnvOption(k, v); } }))
     ];
     app.completeLab('tropism');
-    const root = h('div', { class: 'cols' }, h('div', {}, ...ctl, h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { ensureEnv(); app.setEnvOption('reset', Date.now()); } }, 'Restart growth'), h('button', { class: 'btn', onclick: () => { ensureEnv(); app.setEnvOption('playing', true); } }, 'Play'), h('button', { class: 'btn ghost', onclick: () => app.setEnvOption('playing', false) }, 'Pause')), out),
+    const root = h('div', { class: 'cols' }, h('div', {}, ...ctl, h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { ensureEnv(); app.setEnvOption('reset', Date.now()); } }, 'Restart growth'), h('button', { class: 'btn', onclick: () => { ensureEnv(); app.setEnvOption('advance', 6); } }, '+6 hours'), h('button', { class: 'btn', onclick: () => { ensureEnv(); app.setEnvOption('playing', true); } }, 'Play'), h('button', { class: 'btn ghost', onclick: () => app.setEnvOption('playing', false) }, 'Pause')), out),
       h('div', {}, table('Auxin and growth', ['', 'Shoot', 'Root'], [['Effect of high auxin on elongation', 'Promotes', 'Inhibits'], ['Light from one side', 'Auxin → shaded side; bends towards light (positive phototropism)', '—'], ['Lying on its side', 'Auxin → lower side; lower side grows more; bends up (negative gravitropism)', 'Auxin → lower side; lower side grows less; bends down (positive gravitropism)']]),
-        h('p', { class: 'hint' }, 'The 3D view shows growth over 48 simulated hours. Tropisms are growth responses taking hours — not fast movements. Close this panel to watch the seedling.'), h('button', { class: 'btn', onclick: () => app.openLab('rp8') }, 'Required Practical 8 →')));
+        h('p', { class: 'hint' }, 'The 3D view shows up to 72 simulated hours. Tropisms are growth responses taking hours — not fast movements. Turning the seedling does not straighten what has already grown: only the elongation zones near the tips respond. Close this panel to watch the seedling.'), h('button', { class: 'btn', onclick: () => app.openLab('rp8') }, 'Required Practical 8 →')));
     root.cleanup = () => clearInterval(timer);
     return root;
   } },

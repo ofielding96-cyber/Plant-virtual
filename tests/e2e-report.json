@@ -1,0 +1,1222 @@
+{
+ "stops": [
+  {
+   "id": "c1-arrival",
+   "env": "plantWorld",
+   "title": "Welcome to the greenhouse",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c1-organs",
+   "env": "plantWorld",
+   "title": "Organs that work together",
+   "missing": [],
+   "viewOk": true,
+   "markers": 4,
+   "hs": 4,
+   "nullText": false
+  },
+  {
+   "id": "c1-cutaway",
+   "env": "plantWorld",
+   "title": "Cutaway: tissues and processes",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c2-soil",
+   "env": "soilRoot",
+   "title": "Descent into the soil",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c2-hair",
+   "env": "soilRoot",
+   "title": "The root hair cell",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c2-osmosis",
+   "env": "soilRoot",
+   "title": "Water uptake by osmosis",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c2-active",
+   "env": "soilRoot",
+   "title": "Mineral ions by active transport",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c2-toxylem",
+   "env": "soilRoot",
+   "title": "Across the root to the xylem",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c3-stem",
+   "env": "stem",
+   "title": "The stem: vascular bundles",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c3-xylem",
+   "env": "xylem",
+   "title": "Inside a xylem vessel",
+   "missing": [],
+   "viewOk": true,
+   "markers": 4,
+   "hs": 4,
+   "nullText": false
+  },
+  {
+   "id": "c3-phloem",
+   "env": "phloem",
+   "title": "The phloem: living sugar tubes",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c3-compare",
+   "env": "stem",
+   "title": "Xylem versus phloem",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c4-overview",
+   "env": "leaf",
+   "title": "A leaf in section",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c4-palisade",
+   "env": "leaf",
+   "title": "Palisade mesophyll",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c4-spongy",
+   "env": "leaf",
+   "title": "Through the air spaces",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c4-vein",
+   "env": "leaf",
+   "title": "Veins and connections",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c5-stoma",
+   "env": "stoma",
+   "title": "Stomata and guard cells",
+   "missing": [],
+   "viewOk": true,
+   "markers": 4,
+   "hs": 4,
+   "nullText": false
+  },
+  {
+   "id": "c5-pathway",
+   "env": "stoma",
+   "title": "The transpiration pathway",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c5-factors",
+   "env": "stoma",
+   "title": "Factors affecting transpiration",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c6-cell",
+   "env": "palisadeCell",
+   "title": "Inside a palisade cell",
+   "missing": [],
+   "viewOk": true,
+   "markers": 4,
+   "hs": 4,
+   "nullText": false
+  },
+  {
+   "id": "c6-chloroplast",
+   "env": "chloroplast",
+   "title": "Inside a chloroplast",
+   "missing": [],
+   "viewOk": true,
+   "markers": 4,
+   "hs": 4,
+   "nullText": false
+  },
+  {
+   "id": "c6-reaction",
+   "env": "molecules",
+   "title": "The photosynthesis reaction",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c6-molecules",
+   "env": "molecules",
+   "title": "Molecule gallery",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c6-limiting",
+   "env": "chloroplast",
+   "title": "Limiting factors laboratory",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c6-advanced",
+   "env": "chloroplast",
+   "title": "Enrichment: the two stages",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c7-uses",
+   "env": "palisadeCell",
+   "title": "What happens to glucose?",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c7-sourcesink",
+   "env": "plantWorld",
+   "title": "Sources and sinks",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c7-changing",
+   "env": "phloem",
+   "title": "When sinks become sources",
+   "missing": [],
+   "viewOk": true,
+   "markers": 1,
+   "hs": 1,
+   "nullText": false
+  },
+  {
+   "id": "c7-respiration",
+   "env": "plantWorld",
+   "title": "Day, night and respiration",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c8-meristem",
+   "env": "meristem",
+   "title": "Meristems: where growth begins",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c8-photo",
+   "env": "seedling",
+   "title": "Phototropism",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c8-gravi",
+   "env": "seedling",
+   "title": "Gravitropism",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c8-hormones",
+   "env": "plantWorld",
+   "title": "Gibberellins and ethene",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  },
+  {
+   "id": "c9-greenhouse",
+   "env": "research",
+   "title": "Running a commercial greenhouse",
+   "missing": [],
+   "viewOk": true,
+   "markers": 4,
+   "hs": 4,
+   "nullText": false
+  },
+  {
+   "id": "c9-hormones",
+   "env": "research",
+   "title": "Plant hormones at work",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c9-health",
+   "env": "research",
+   "title": "Plant health diagnostic station",
+   "missing": [],
+   "viewOk": true,
+   "markers": 3,
+   "hs": 3,
+   "nullText": false
+  },
+  {
+   "id": "c9-debrief",
+   "env": "plantWorld",
+   "title": "Expedition debrief",
+   "missing": [],
+   "viewOk": true,
+   "markers": 2,
+   "hs": 2,
+   "nullText": false
+  }
+ ],
+ "labs": [
+  {
+   "id": "processes",
+   "title": "Six processes that keep a plant alive",
+   "len": 938,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "transportCompare",
+   "title": "Osmosis or active transport?",
+   "len": 569,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "xylemPhloem",
+   "title": "Xylem versus phloem",
+   "len": 686,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "leafMatch",
+   "title": "Leaf tissues and their functions",
+   "len": 1008,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "transpirationSteps",
+   "title": "The transpiration pathway",
+   "len": 473,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "glucoseUses",
+   "title": "What happens to glucose?",
+   "len": 1244,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "hormoneUses",
+   "title": "Plant hormones and their uses (Higher Tier, Biology only)",
+   "len": 740,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "tissueCulture",
+   "title": "Tissue culture: cloning plants",
+   "len": 805,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "surfaceArea",
+   "title": "Surface area and absorption",
+   "len": 504,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "reaction",
+   "title": "Balancing the photosynthesis equation",
+   "len": 572,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "diagnostics",
+   "title": "Plant health diagnostic station",
+   "len": 1634,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "simulator",
+   "title": "Living plant simulator and substance tracker",
+   "len": 1964,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "transpirationLab",
+   "title": "Transpiration laboratory",
+   "len": 637,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "photoLab",
+   "title": "Limiting factors laboratory",
+   "len": 1000,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "sourceSink",
+   "title": "Source–sink simulator (translocation)",
+   "len": 647,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "dayNight",
+   "title": "Day, night and net gas exchange",
+   "len": 358,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "stomaCompare",
+   "title": "Stomata: open, partially open and closed",
+   "len": 1096,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "tropism",
+   "title": "Tropism laboratory",
+   "len": 1023,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "greenhouse",
+   "title": "Greenhouse optimiser (Higher Tier economics)",
+   "len": 725,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "rp6",
+   "title": "Investigation 1 — Required Practical 6: light intensity and photosynthesis",
+   "len": 1051,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "rp8",
+   "title": "Investigation 2 — Required Practical 8: light and seedling growth",
+   "len": 943,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "potometer",
+   "title": "Investigation 3 — Measuring transpiration with a potometer",
+   "len": 882,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "stomata",
+   "title": "Investigation 4 — Stomatal density on upper and lower leaf surfaces",
+   "len": 860,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "limiting",
+   "title": "Investigation 5 — Interacting limiting factors (Higher Tier)",
+   "len": 892,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "greenhouseInv",
+   "title": "Investigation 6 — Greenhouse optimisation (Higher Tier economics)",
+   "len": 841,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "exam",
+   "title": "Exam practice",
+   "len": 14988,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "maths",
+   "title": "Maths skills practice",
+   "len": 1531,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "journal",
+   "title": "Field journal",
+   "len": 1064,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "certificate",
+   "title": "Certificate",
+   "len": 546,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "glossary",
+   "title": "Glossary",
+   "len": 7568,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "misconceptions",
+   "title": "Misconception checker",
+   "len": 4348,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "curriculum",
+   "title": "Curriculum filter: AQA GCSE Biology 8461",
+   "len": 9500,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "practicals",
+   "title": "Investigations",
+   "len": 541,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "challenge:cp1",
+   "title": "Checkpoint 1 challenge: The living plant",
+   "len": 845,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "challenge:cp9",
+   "title": "Checkpoint 9 challenge: The botanical research centre",
+   "len": 1369,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "er:er-roothair",
+   "title": "Extended response: Root hair cells",
+   "len": 343,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "er:er-limiting",
+   "title": "Extended response: Limiting factors",
+   "len": 600,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "er:er-auxin",
+   "title": "Extended response: Auxin and tropisms",
+   "len": 385,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  },
+  {
+   "id": "q:q-food-soil",
+   "title": "Practice question",
+   "len": 224,
+   "nul": false,
+   "closed": true,
+   "newErrors": []
+  }
+ ],
+ "missions": [
+  {
+   "mission": "organisation",
+   "title": "Welcome to the greenhouse",
+   "crumb": "Checkpoint 1: The living plant · Stop 1 / 3Mission: organisation",
+   "env": "plantWorld",
+   "errors": []
+  },
+  {
+   "mission": "roots",
+   "title": "Descent into the soil",
+   "crumb": "Checkpoint 2: Beneath the soil · Stop 1 / 5Mission: roots",
+   "env": "soilRoot",
+   "errors": []
+  },
+  {
+   "mission": "transport",
+   "title": "The stem: vascular bundles",
+   "crumb": "Checkpoint 3: The plant's transport network · Stop 1 / 4Mission: transport",
+   "env": "stem",
+   "errors": []
+  },
+  {
+   "mission": "leaf",
+   "title": "A leaf in section",
+   "crumb": "Checkpoint 4: Inside the leaf · Stop 1 / 4Mission: leaf",
+   "env": "leaf",
+   "errors": []
+  },
+  {
+   "mission": "transpiration",
+   "title": "Stomata and guard cells",
+   "crumb": "Checkpoint 5: Transpiration · Stop 1 / 3Mission: transpiration",
+   "env": "stoma",
+   "errors": []
+  },
+  {
+   "mission": "photosynthesis",
+   "title": "Inside a palisade cell",
+   "crumb": "Checkpoint 6: The solar-powered factory · Stop 1 / 4Mission: photosynthesis",
+   "env": "palisadeCell",
+   "errors": []
+  },
+  {
+   "mission": "limitingfactors",
+   "title": "Limiting factors laboratory",
+   "crumb": "Checkpoint 6: The solar-powered factory · Stop 1 / 1Mission: limitingfactors",
+   "env": "chloroplast",
+   "errors": []
+  },
+  {
+   "mission": "glucose",
+   "title": "What happens to glucose?",
+   "crumb": "Checkpoint 7: The sugar highway · Stop 1 / 4Mission: glucose",
+   "env": "palisadeCell",
+   "errors": []
+  },
+  {
+   "mission": "hormones",
+   "title": "Meristems: where growth begins",
+   "crumb": "Checkpoint 8: Growing towards survival · Stop 1 / 3Mission: hormones",
+   "env": "meristem",
+   "errors": []
+  },
+  {
+   "mission": "greenhouse",
+   "title": "Running a commercial greenhouse",
+   "crumb": "Checkpoint 9: The botanical research centre · Stop 1 / 3Mission: greenhouse",
+   "env": "research",
+   "errors": []
+  }
+ ],
+ "practicals": [
+  {
+   "id": "rp6",
+   "readings": 3,
+   "stages": [
+    "Results:658",
+    "Calculations:394",
+    "Graph:156",
+    "Conclusion:380",
+    "Evaluation:597",
+    "Feedback:407"
+   ],
+   "saved": true,
+   "journal": 1,
+   "nan": false,
+   "errors": []
+  },
+  {
+   "id": "rp8",
+   "readings": 3,
+   "stages": [
+    "Results:640",
+    "Calculations:229",
+    "Graph:31",
+    "Conclusion:366",
+    "Evaluation:572",
+    "Feedback:402"
+   ],
+   "saved": true,
+   "journal": 1,
+   "nan": false,
+   "errors": []
+  },
+  {
+   "id": "potometer",
+   "readings": 3,
+   "stages": [
+    "Results:530",
+    "Calculations:290",
+    "Graph:160",
+    "Conclusion:411",
+    "Evaluation:574",
+    "Feedback:325"
+   ],
+   "saved": true,
+   "journal": 1,
+   "nan": false,
+   "errors": []
+  },
+  {
+   "id": "stomata",
+   "readings": 2,
+   "stages": [
+    "Results:533",
+    "Calculations:396",
+    "Graph:31",
+    "Conclusion:326",
+    "Evaluation:511",
+    "Feedback:276"
+   ],
+   "saved": true,
+   "journal": 1,
+   "nan": false,
+   "errors": []
+  },
+  {
+   "id": "limiting",
+   "readings": 9,
+   "stages": [
+    "Results:858",
+    "Calculations:117",
+    "Graph:176",
+    "Conclusion:377",
+    "Evaluation:393",
+    "Feedback:299"
+   ],
+   "saved": true,
+   "journal": 1,
+   "nan": false,
+   "errors": []
+  },
+  {
+   "id": "greenhouseInv",
+   "readings": 3,
+   "stages": [
+    "Results:568",
+    "Calculations:136",
+    "Graph:229",
+    "Conclusion:323",
+    "Evaluation:368",
+    "Feedback:294"
+   ],
+   "saved": true,
+   "journal": 1,
+   "nan": false,
+   "errors": []
+  }
+ ],
+ "keyboard": [
+  {
+   "onStart": "btn-start",
+   "t1": "Welcome to the greenhouse",
+   "t2": "Organs that work together",
+   "mapOpen": "Route map",
+   "trapped": true,
+   "hsFocus": true,
+   "insp": true,
+   "paused": true,
+   "cls": "modal-open high-contrast large-text dyslexia reduce-motion",
+   "storedSettings": true,
+   "keys": [
+    "botanicalExpedition.settings",
+    "botanicalExpedition.progress"
+   ]
+  }
+ ],
+ "misc": [
+  {
+   "lastStats": {
+    "drawCalls": 43,
+    "triangles": 78733,
+    "geometries": 39,
+    "textures": 4,
+    "fps": 12
+   }
+  },
+  {
+   "fallback": {
+    "nogl": true,
+    "text": "A leaf in section"
+   },
+   "errors": []
+  },
+  {
+   "lowQuality": {
+    "drawCalls": 56,
+    "triangles": 100896,
+    "geometries": 34,
+    "textures": 5,
+    "fps": 12
+   }
+  },
+  {
+   "mobile": {
+    "overflowX": false
+   }
+  }
+ ],
+ "errors": [],
+ "v11": [
+  {
+   "name": "navigation between scenes",
+   "ok": true,
+   "detail": {
+    "hops": [
+     {
+      "env": "xylem",
+      "markers": 4,
+      "anchors": 6,
+      "title": "Inside a xylem vessel"
+     },
+     {
+      "env": "stoma",
+      "markers": 4,
+      "anchors": 10,
+      "title": "Stomata and guard cells"
+     },
+     {
+      "env": "seedling",
+      "markers": 3,
+      "anchors": 8,
+      "title": "Phototropism"
+     },
+     {
+      "env": "leaf",
+      "markers": 3,
+      "anchors": 16,
+      "title": "Veins and connections"
+     },
+     {
+      "env": "stoma",
+      "markers": 4,
+      "anchors": 10,
+      "title": "Stomata and guard cells"
+     }
+    ],
+    "errs": []
+   }
+  },
+  {
+   "name": "leaf section depth range",
+   "ok": true,
+   "detail": {
+    "near": 0.06,
+    "far": 220
+   }
+  },
+  {
+   "name": "xylem water and particles",
+   "ok": true,
+   "detail": {
+    "x1": {
+     "flow": 1.199407068151164,
+     "tracers": 230,
+     "ions": 80,
+     "maxParticleRadius": 1.276,
+     "lumenRadius": 1.35,
+     "offset": 1.1739732441919597
+    },
+    "x2": {
+     "flow": 1.1995181607954502,
+     "tracers": 230,
+     "ions": 80,
+     "maxParticleRadius": 1.268,
+     "lumenRadius": 1.35,
+     "offset": 3.217796195957712
+    }
+   }
+  },
+  {
+   "name": "stoma open",
+   "ok": true,
+   "detail": {
+    "aperture": 1,
+    "target": 1,
+    "poreWidthUm": 3.2,
+    "guardCellLengthUm": 11,
+    "innerEdgeMid": 0.8,
+    "stomatalWater": 32.34,
+    "cuticularWater": 1,
+    "co2Entry": 55.61,
+    "vapourShown": 1,
+    "co2Shown": 1,
+    "cuticularShown": 0.833,
+    "section": false
+   }
+  },
+  {
+   "name": "stoma partial",
+   "ok": true,
+   "detail": {
+    "aperture": 0.4,
+    "target": 0.4,
+    "poreWidthUm": 1.28,
+    "guardCellLengthUm": 10.6,
+    "innerEdgeMid": 0.32,
+    "stomatalWater": 16.57,
+    "cuticularWater": 1.28,
+    "co2Entry": 30.21,
+    "vapourShown": 0.513,
+    "co2Shown": 0.543,
+    "cuticularShown": 1,
+    "section": false
+   }
+  },
+  {
+   "name": "stoma closed (inner walls meet, no stomatal flow, cuticular loss continues)",
+   "ok": true,
+   "detail": {
+    "aperture": 0,
+    "target": 0,
+    "poreWidthUm": 0,
+    "guardCellLengthUm": 10.4,
+    "innerEdgeMid": 0,
+    "stomatalWater": 0,
+    "cuticularWater": 1.58,
+    "co2Entry": 0,
+    "vapourShown": 0,
+    "co2Shown": 0,
+    "cuticularShown": 1,
+    "section": false
+   }
+  },
+  {
+   "name": "guard cells change shape, not size",
+   "ok": true,
+   "detail": {
+    "open": 11,
+    "closed": 10.4
+   }
+  },
+  {
+   "name": "stoma follows shared simulation",
+   "ok": true,
+   "detail": {
+    "target": 0.06553343244306858,
+    "model": 0.0651731148086497
+   }
+  },
+  {
+   "name": "phototropism, light from the left",
+   "ok": true,
+   "detail": {
+    "shootTip": 117.91058449998032,
+    "z": {
+     "segments": 5,
+     "auxinUpperSide": 0.583,
+     "auxinLowerSide": 0.417,
+     "growthUpperSide": 1.1,
+     "growthLowerSide": 0.9,
+     "auxinLitSide": 0.417,
+     "auxinShadedSide": 0.583,
+     "growthLitSide": 0.9,
+     "growthShadedSide": 1.1
+    }
+   }
+  },
+  {
+   "name": "phototropism, light from the right",
+   "ok": true,
+   "detail": {
+    "shootTip": 62.08941550001969,
+    "z": {
+     "segments": 5,
+     "auxinUpperSide": 0.583,
+     "auxinLowerSide": 0.417,
+     "growthUpperSide": 1.1,
+     "growthLowerSide": 0.9,
+     "auxinLitSide": 0.417,
+     "auxinShadedSide": 0.583,
+     "growthLitSide": 0.9,
+     "growthShadedSide": 1.1
+    }
+   }
+  },
+  {
+   "name": "light change: mature tissue keeps its shape, tip turns to the new light",
+   "ok": true,
+   "detail": {
+    "before": 120.5403503287322,
+    "after": 96.03609134657724,
+    "mature": -5
+   }
+  },
+  {
+   "name": "rotate keeps the grown shape",
+   "ok": true,
+   "detail": {
+    "before": [
+     106.32,
+     110.27,
+     114.07,
+     117.53
+    ],
+    "after": [
+     196.32,
+     200.27,
+     204.07,
+     207.53
+    ]
+   }
+  },
+  {
+   "name": "horizontal: auxin collects on the lower side of shoot and root",
+   "ok": true,
+   "detail": {
+    "sz": {
+     "segments": 5,
+     "auxinUpperSide": 0.275,
+     "auxinLowerSide": 0.725,
+     "growthUpperSide": 0.73,
+     "growthLowerSide": 1.27
+    },
+    "rz": {
+     "segments": 3,
+     "auxinUpperSide": 0.361,
+     "auxinLowerSide": 0.639,
+     "growthUpperSide": 1.094,
+     "growthLowerSide": 0.706
+    }
+   }
+  },
+  {
+   "name": "horizontal shoot: lower side grows more, shoot bends up",
+   "ok": true,
+   "detail": {
+    "shootTip": 32.672345309540056,
+    "sz": {
+     "segments": 5,
+     "auxinUpperSide": 0.275,
+     "auxinLowerSide": 0.725,
+     "growthUpperSide": 0.73,
+     "growthLowerSide": 1.27
+    }
+   }
+  },
+  {
+   "name": "horizontal root: upper side grows more, root bends down",
+   "ok": true,
+   "detail": {
+    "rootTip": -116.20394162819139,
+    "rz": {
+     "segments": 3,
+     "auxinUpperSide": 0.361,
+     "auxinLowerSide": 0.639,
+     "growthUpperSide": 1.094,
+     "growthLowerSide": 0.706
+    }
+   }
+  },
+  {
+   "name": "vertical seedling: no auxin gradient, no bending",
+   "ok": true,
+   "detail": {
+    "shootTip": 90,
+    "rootTip": -90
+   }
+  },
+  {
+   "name": "tropism toggles",
+   "ok": true,
+   "detail": {
+    "errs": []
+   }
+  },
+  {
+   "name": "low graphics quality",
+   "ok": true,
+   "detail": [
+    {
+     "id": "c4-vein",
+     "tris": 97336,
+     "errs": []
+    },
+    {
+     "id": "c3-xylem",
+     "tris": 27922,
+     "errs": []
+    },
+    {
+     "id": "c5-stoma",
+     "tris": 21712,
+     "errs": []
+    },
+    {
+     "id": "c8-gravi",
+     "tris": 3450,
+     "errs": []
+    }
+   ]
+  },
+  {
+   "name": "reduced motion: growth waits for the learner",
+   "ok": true,
+   "detail": {
+    "hours": 0,
+    "playing": false,
+    "cls": "reduce-motion",
+    "rerr": []
+   }
+  },
+  {
+   "name": "progress saved",
+   "ok": true,
+   "detail": {
+    "visited": [
+     "c8-photo",
+     "c5-stoma"
+    ]
+   }
+  }
+ ]
+}

@@ -20,7 +20,7 @@ There is no build step, no backend and no external requests. Three.js and the fo
 
 **Route**
 
-- 9 checkpoints, 37 guided stops and 101 hotspots.
+- 9 checkpoints, 37 guided stops and 102 hotspots.
 - 13 interactive 3D environments: greenhouse plant, soil and root hair, stem, xylem, phloem, leaf section, stoma, palisade cell, chloroplast, molecules, seedling chamber, root meristem and research centre.
 
 **Pathways, lengths and modes**
@@ -100,7 +100,7 @@ npx http-server -p 8123 -s . &
 node tests/e2e.mjs
 ```
 
-These two commands run the browser checks; they need Playwright with Chromium. See `docs/TESTING.md` for what has and has not been tested.
+These two commands run the browser checks; they need Playwright with Chromium. `node tests/artefacts.mjs` runs the rendering-artefact probes, and `node tests/v11-shots.mjs after` captures the V1.1 comparison screenshots. See `docs/TESTING.md` for what has and has not been tested.
 
 ## Documentation
 
@@ -110,7 +110,9 @@ These two commands run the browser checks; they need Playwright with Chromium. S
 - ASSESSMENT_COVERAGE, PRACTICALS
 - VISUAL_ACCEPTANCE, TESTING, PERFORMANCE, QA_SUMMARY, LIMITATIONS
 - ATTRIBUTION, DEPLOYMENT
-- `screenshots/`
+- `screenshots/` (`screenshots/v1.1/` holds the V1.1 before/after pairs)
+
+Version 1.1.0. See `CHANGELOG.md`.
 
 ## Licence and attribution
 

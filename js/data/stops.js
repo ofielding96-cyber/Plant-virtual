@@ -260,12 +260,15 @@ export const STOPS = [
       advanced: 'Advanced: in light, guard cells actively take up potassium ions. Water follows by osmosis, the cells swell, and their thicker inner walls make them curve apart. Abscisic acid (a plant hormone) triggers closure during drought.'
     },
     terms: ['stoma', 'guardCell', 'turgid'],
-    controls: ['aperture'],
+    controls: ['stomaControl', 'simLight', 'simSoil'],
+    options: { section: false },
+    lab: 'stomaCompare',
     misconceptions: ['M10'],
     hotspots: [
       H('h-guard', 'guardCell', 'Guard cells', 'Unlike the other epidermal cells, guard cells contain chloroplasts. When turgid they bow apart; when flaccid they close the pore.', { check: q('How do guard cells open a stoma?', ['They take in water, become turgid and bend apart', 'They lose water and shrink apart', 'They use muscles to pull the pore open', 'Carbon dioxide pushes them apart'], 0, 'Turgid guard cells curve apart and open the pore.') }),
       H('h-pore', 'pore', 'The pore', 'Gases diffuse through the open pore. Carbon dioxide in; oxygen and water vapour out.', { misconceptions: ['M10'] }),
-      H('h-thick', 'thickWall', 'Thicker inner wall', 'The wall next to the pore is thicker and less stretchy, which helps guard cells curve when they swell.', { level: 'beyond' })
+      H('h-thick', 'thickWall', 'Thicker inner wall', 'The wall next to the pore is thicker and less stretchy, which helps guard cells curve when they swell.', { level: 'beyond' }),
+      H('h-cuticular', 'cuticle', 'Water loss through the cuticle', 'A little water vapour escapes straight through the waxy cuticle of the epidermis. This cuticular loss is small and continues even when the stomata are closed; almost all transpiration goes through open stomata.', {})
     ]
   },
   {
@@ -277,6 +280,7 @@ export const STOPS = [
     terms: ['transpiration', 'evaporation', 'diffusion', 'transpirationStream'],
     misconceptions: ['M9'],
     lab: 'transpirationSteps',
+    options: { section: true },
     hotspots: [
       H('h-moist', 'moistSurface', 'Evaporation', 'Liquid water in the walls of mesophyll cells changes to water vapour.', { check: q('In transpiration, where does evaporation happen?', ['From the moist surfaces of mesophyll cells inside the leaf', 'From liquid water leaking through stomata', 'Inside the xylem vessels of the roots', 'From the waxy cuticle only'], 0, 'Water evaporates inside the leaf; vapour then diffuses out.') }),
       H('h-vapour', 'vapourOut', 'Diffusion of water vapour', 'There is more water vapour inside the leaf than outside, so it diffuses out through open stomata.', {}),
@@ -291,6 +295,7 @@ export const STOPS = [
     },
     terms: ['humidity', 'potometer'],
     lab: 'transpirationLab',
+    options: { section: false },
     hotspots: [
       H('h-tradeoff', 'pore', 'The trade-off', 'Open stomata: more CO₂ for photosynthesis but more water lost. Closed stomata: water saved but photosynthesis limited by CO₂.', { check: q('A plant in very dry soil closes its stomata. What is the most likely effect on photosynthesis?', ['It decreases because less carbon dioxide enters the leaf', 'It increases because more water is kept', 'It is unaffected', 'It stops because light cannot enter'], 0, 'Closed stomata limit carbon dioxide uptake.', 'AO2') }),
       H('h-potometer', 'xylem', 'Potometer', 'Open the virtual potometer investigation.', { lab: 'potometer' })
@@ -470,10 +475,11 @@ export const STOPS = [
     },
     terms: ['auxin', 'phototropism', 'tropism'],
     misconceptions: ['M24', 'M25', 'M26'],
-    options: { light: 'left', orientation: 0, hoursPerSecond: 4, playing: true, showAuxin: true },
+    controls: ['seedling'],
+    options: { light: 'left', orientation: 0, hoursPerSecond: 4, playing: true, showAuxin: true, showElongation: true, showLightRays: true, showGravity: true },
     lab: 'tropism',
     hotspots: [
-      H('h-auxin', 'auxin', 'Unequal auxin', 'Purple dots (symbolic) show where auxin concentration is higher — on the side away from the light.', { check: q('Why does a shoot bend towards light from one side?', ['Auxin collects on the shaded side, which elongates more', 'The illuminated side grows faster', 'Light pulls the shoot', 'Auxin is destroyed on the shaded side'], 0, 'Unequal auxin distribution causes unequal growth.') }),
+      H('h-auxin', 'auxin', 'Unequal auxin', 'The shoot is shown cut open lengthways. Purple shading inside the tissue is a map of relative auxin concentration: deeper purple on the shaded side, paler on the lit side. Both sides still contain auxin. Orange arrows show the shaded side elongating faster.', { check: q('Why does a shoot bend towards light from one side?', ['Auxin collects on the shaded side, which elongates more', 'The illuminated side grows faster', 'Light pulls the shoot', 'Auxin is destroyed on the shaded side'], 0, 'Unequal auxin distribution causes unequal growth.') }),
       H('h-lamp', 'lamp', 'Directional light', 'Move the lamp in the tropism lab and watch the response.', {}),
       H('h-rp8', 'shootTip', 'Required practical 8', 'Investigate the effect of light or gravity on newly germinated seedlings.', { lab: 'rp8' })
     ]
@@ -486,7 +492,8 @@ export const STOPS = [
     },
     terms: ['gravitropism', 'auxin'],
     misconceptions: ['M24'],
-    options: { light: 'none', orientation: 90, hoursPerSecond: 4, playing: true, showAuxin: true },
+    controls: ['seedling'],
+    options: { light: 'none', orientation: 90, hoursPerSecond: 4, playing: true, showAuxin: true, showElongation: true, showLightRays: true, showGravity: true },
     lab: 'tropism',
     hotspots: [
       H('h-gravity', 'gravity', 'Gravity', 'Gravity is the stimulus.', {}),
